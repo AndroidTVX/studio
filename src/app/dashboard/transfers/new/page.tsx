@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 import { inventory, destinations, statuses } from "@/lib/data";
-import { Camera, RefreshCcw, Upload } from "lucide-react";
+import { Camera, RefreshCcw, Upload, Video, VideoOff } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -39,7 +39,7 @@ const transferFormSchema = z.object({
   responsible: z.string().min(1, "La persona responsable es requerida."),
   recipient: z.string().min(1, "La persona que recibe es requerida."),
   status: z.string({ required_error: "Debe seleccionar un estado." }),
-  image: z.string().optional(),
+  media: z.string().optional(),
   comments: z.string().optional(),
 });
 
@@ -50,10 +50,13 @@ export default function NewTransferPage() {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-    const [capturedImage, setCapturedImage] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState("camera");
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
 
+    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+    const [capturedMedia, setCapturedMedia] = useState<{url: string, type: 'image' | 'video'} | null>(null);
+    const [activeTab, setActiveTab] = useState("camera");
+    const [isRecording, setIsRecording] = useState(false);
+    const [recordedChunks, setRecordedChunks] = useState<Blob[]>([]);
 
     const form = useForm<TransferFormValues>({
         resolver: zodResolver(transferFormSchema),
@@ -65,44 +68,63 @@ export default function NewTransferPage() {
         },
     });
 
-    useEffect(() => {
-        const getCameraPermission = async () => {
-          try {
+    const stopCameraStream = useCallback(() => {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+        }
+    }, []);
+
+    const getCameraPermission = useCallback(async (isMounted: boolean) => {
+        try {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 console.error('getUserMedia not supported on this browser');
-                setHasCameraPermission(false);
+                if (isMounted) setHasCameraPermission(false);
                 return;
             }
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-            setHasCameraPermission(true);
-    
-            if (videoRef.current) {
-              videoRef.current.srcObject = stream;
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
+            if (isMounted) {
+                setHasCameraPermission(true);
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                    mediaRecorderRef.current = new MediaRecorder(stream);
+                    mediaRecorderRef.current.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            setRecordedChunks((prev) => [...prev, event.data]);
+                        }
+                    };
+                }
             }
-          } catch (error) {
+        } catch (error) {
             console.error('Error accessing camera:', error);
-            setHasCameraPermission(false);
-            if (activeTab === 'camera') {
-              toast({
-                variant: 'destructive',
-                title: 'Acceso a la cámara denegado',
-                description: 'Por favor, habilita los permisos de la cámara en la configuración de tu navegador.',
-              });
+            if (isMounted) {
+                setHasCameraPermission(false);
+                if (activeTab === 'camera') {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Acceso a la cámara denegado',
+                        description: 'Por favor, habilita los permisos de la cámara y micrófono en la configuración de tu navegador.',
+                    });
+                }
             }
-          }
-        };
-    
+        }
+    }, [activeTab, toast]);
+
+    useEffect(() => {
+        let isMounted = true;
         if (activeTab === 'camera') {
-            getCameraPermission();
+            getCameraPermission(isMounted);
+        } else {
+            stopCameraStream();
         }
 
         return () => {
-            if (videoRef.current && videoRef.current.srcObject) {
-                const stream = videoRef.current.srcObject as MediaStream;
-                stream.getTracks().forEach(track => track.stop());
-            }
+            isMounted = false;
+            stopCameraStream();
         }
-    }, [toast, activeTab]);
+    }, [activeTab, getCameraPermission, stopCameraStream]);
+
 
     const handleCapture = () => {
         const video = videoRef.current;
@@ -113,10 +135,34 @@ export default function NewTransferPage() {
             const context = canvas.getContext('2d');
             context?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
             const dataUrl = canvas.toDataURL('image/jpeg');
-            setCapturedImage(dataUrl);
-            form.setValue('image', dataUrl);
+            setCapturedMedia({ url: dataUrl, type: 'image' });
+            form.setValue('media', dataUrl);
         }
     };
+
+    const handleStartRecording = () => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'inactive') {
+            setRecordedChunks([]);
+            mediaRecorderRef.current.start();
+            setIsRecording(true);
+        }
+    };
+
+    const handleStopRecording = () => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+            mediaRecorderRef.current.stop();
+            setIsRecording(false);
+        }
+    };
+
+    useEffect(() => {
+        if (!isRecording && recordedChunks.length > 0) {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            setCapturedMedia({ url, type: 'video' });
+            form.setValue('media', url);
+        }
+    }, [isRecording, recordedChunks, form]);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -124,21 +170,22 @@ export default function NewTransferPage() {
             const reader = new FileReader();
             reader.onload = (e) => {
                 const dataUrl = e.target?.result as string;
-                setCapturedImage(dataUrl);
-                form.setValue('image', dataUrl);
+                const type = file.type.startsWith('image/') ? 'image' : 'video';
+                setCapturedMedia({ url: dataUrl, type });
+                form.setValue('media', dataUrl);
             };
             reader.readAsDataURL(file);
         }
     };
 
     const handleRetake = () => {
-        setCapturedImage(null);
-        form.setValue('image', undefined);
+        setCapturedMedia(null);
+        setRecordedChunks([]);
+        form.setValue('media', undefined);
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }
     };
-
 
     function onSubmit(data: TransferFormValues) {
         toast({
@@ -148,7 +195,8 @@ export default function NewTransferPage() {
         })
         console.log(data);
         form.reset();
-        setCapturedImage(null);
+        setCapturedMedia(null);
+        setRecordedChunks([]);
     }
 
   return (
@@ -272,19 +320,23 @@ export default function NewTransferPage() {
                 <div className="grid md:grid-cols-2 gap-8">
                     <FormField
                         control={form.control}
-                        name="image"
+                        name="media"
                         render={() => (
                             <FormItem>
-                                <FormLabel>Registrar Imagen</FormLabel>
+                                <FormLabel>Registrar Imagen o Video</FormLabel>
                                 <FormControl>
                                     <Card>
                                         <CardContent className="p-4 space-y-4">
-                                            {capturedImage ? (
+                                            {capturedMedia ? (
                                                 <div className="space-y-4">
-                                                    <img src={capturedImage} alt="Preview" className="rounded-md w-full" data-ai-hint="captured photo" />
+                                                    {capturedMedia.type === 'image' ? (
+                                                        <img src={capturedMedia.url} alt="Preview" className="rounded-md w-full" data-ai-hint="captured photo" />
+                                                    ) : (
+                                                        <video src={capturedMedia.url} controls className="rounded-md w-full" data-ai-hint="captured video" />
+                                                    )}
                                                     <Button onClick={handleRetake} variant="outline" className="w-full">
                                                         <RefreshCcw className="mr-2 h-4 w-4" />
-                                                        {activeTab === 'camera' ? 'Tomar de nuevo' : 'Elegir otra imagen'}
+                                                        {activeTab === 'camera' ? 'Tomar de nuevo' : 'Elegir otro archivo'}
                                                     </Button>
                                                 </div>
                                             ) : (
@@ -308,20 +360,33 @@ export default function NewTransferPage() {
                                                                 </div>
                                                                 )}
                                                             </div>
-                                                            <Button onClick={handleCapture} disabled={hasCameraPermission !== true} className="w-full">
-                                                                <Camera className="mr-2 h-4 w-4" />
-                                                                Capturar Foto
-                                                            </Button>
+                                                            <div className="flex gap-2">
+                                                                <Button onClick={handleCapture} disabled={hasCameraPermission !== true || isRecording} className="w-full">
+                                                                    <Camera className="mr-2 h-4 w-4" />
+                                                                    Capturar Foto
+                                                                </Button>
+                                                                {!isRecording ? (
+                                                                    <Button onClick={handleStartRecording} disabled={hasCameraPermission !== true} className="w-full">
+                                                                        <Video className="mr-2 h-4 w-4" />
+                                                                        Iniciar Grabación
+                                                                    </Button>
+                                                                ) : (
+                                                                    <Button onClick={handleStopRecording} variant="destructive" className="w-full">
+                                                                        <VideoOff className="mr-2 h-4 w-4" />
+                                                                        Detener Grabación
+                                                                    </Button>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </TabsContent>
                                                     <TabsContent value="upload" className="mt-4">
                                                         <div className="flex flex-col items-center justify-center space-y-4 p-8 bg-muted/50 rounded-md">
                                                             <Upload className="h-10 w-10 text-muted-foreground" />
-                                                            <p className="text-muted-foreground text-center">Selecciona un archivo de imagen</p>
+                                                            <p className="text-muted-foreground text-center">Selecciona un archivo de imagen o video</p>
                                                             <Input 
                                                                 ref={fileInputRef}
                                                                 type="file" 
-                                                                accept="image/*" 
+                                                                accept="image/*,video/*" 
                                                                 onChange={handleFileChange}
                                                                 className="w-full max-w-xs"
                                                             />
@@ -333,7 +398,7 @@ export default function NewTransferPage() {
                                     </Card>
                                 </FormControl>
                                 <FormDescription>
-                                    Capture o suba una imagen del estado actual del item.
+                                    Capture o suba una imagen/video del estado actual del item.
                                 </FormDescription>
                                 <FormMessage />
                                 <canvas ref={canvasRef} className="hidden"></canvas>
@@ -349,7 +414,7 @@ export default function NewTransferPage() {
                             <FormControl>
                                 <Textarea
                                 placeholder="Describa problemas, deterioros, faltantes, etc."
-                                className="resize-none"
+                                className="resize-none h-full"
                                 {...field}
                                 />
                             </FormControl>
@@ -367,3 +432,5 @@ export default function NewTransferPage() {
     </div>
   );
 }
+
+    
