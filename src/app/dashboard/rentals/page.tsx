@@ -279,11 +279,6 @@ export default function RentalsPage() {
                     </Form>
                 </DialogContent>
              </Dialog>
-              {role === 'Admin' && (
-                <Button variant="outline" asChild>
-                    <Link href="/dashboard/settings">Gestionar Proveedores</Link>
-                </Button>
-            )}
         </div>
       </div>
 
