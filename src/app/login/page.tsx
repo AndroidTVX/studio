@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/icons/logo";
@@ -13,7 +19,7 @@ export default function LoginForm() {
       <Card className="mx-auto max-w-sm w-full shadow-2xl">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Logo className="h-16 w-16 text-primary" />
+            <Logo className="h-24 w-24 text-primary" />
           </div>
           <CardTitle className="text-2xl font-headline">SU.Control</CardTitle>
           <CardDescription>
@@ -23,11 +29,11 @@ export default function LoginForm() {
         <CardContent>
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="user">Usuario</Label>
               <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
+                id="user"
+                type="text"
+                placeholder="nombre de usuario"
                 required
               />
             </div>
@@ -39,6 +45,9 @@ export default function LoginForm() {
             </div>
             <Button type="submit" className="w-full" asChild>
               <Link href="/dashboard">Iniciar Sesión</Link>
+            </Button>
+            <Button variant="outline" className="w-full" asChild>
+                <Link href="/dashboard">Ingresar como Invitado</Link>
             </Button>
           </div>
         </CardContent>
