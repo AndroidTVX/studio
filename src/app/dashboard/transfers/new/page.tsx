@@ -431,7 +431,7 @@ export default function NewTransferPage() {
                             <FormLabel>Descripción</FormLabel>
                             <FormControl>
                                 <Textarea
-                                placeholder="Describa problemas, deterioros, faltantes, etc."
+                                placeholder="Describa problemas, deterioros, faltantes, etc. Recuerda registrar hora y fecha de los eventos."
                                 className="resize-none h-full"
                                 {...field}
                                 />
@@ -450,5 +450,7 @@ export default function NewTransferPage() {
     </div>
   );
 }
+
+    
 
     
