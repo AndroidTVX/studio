@@ -38,7 +38,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <SidebarMenuButton asChild>
                 <Link href="/dashboard">
                   <LayoutDashboard />
-                  Dashboard
+                  Resumen
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
