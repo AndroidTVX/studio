@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -158,9 +159,9 @@ export default function NewTransferPage() {
                         name="responsible"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Persona Responsable (Envía)</FormLabel>
+                            <FormLabel>Persona Responsable del Traslado</FormLabel>
                             <FormControl>
-                                <Input placeholder="Nombre de quien envía" {...field} />
+                                <Input placeholder="Nombre de quien se hace cargo" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
