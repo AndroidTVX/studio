@@ -2,9 +2,12 @@ export type Status = "Estado OK" | "Estado NO OK" | "Pendiente Reparar" | "Baja"
 
 export type Destination = "STP" | "Astilleros" | "Vilanova" | "Exterior" | "Nave";
 
+export type ItemType = "Accesorio" | "Maquina";
+
 export interface Machine {
     id: string;
     name: string;
+    type: ItemType;
     quantity: number;
     status: Status;
     location: Destination;

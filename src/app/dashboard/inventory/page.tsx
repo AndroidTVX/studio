@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit } from "lucide-react";
 import { inventory as initialInventory } from "@/lib/data";
-import { Machine, Status } from "@/lib/types";
+import { Machine, Status, ItemType } from "@/lib/types";
 import { StatusOkIcon, StatusNotOkIcon, StatusPendingIcon, StatusDownIcon } from "@/components/icons/status-icons";
 import {
     Dialog,
@@ -40,7 +40,7 @@ import {
     SelectTrigger,
     SelectValue,
   } from "@/components/ui/select";
-import { statuses } from "@/lib/data";
+import { statuses, itemTypes } from "@/lib/data";
 
 
 function getStatusIcon(status: Status) {
@@ -92,6 +92,12 @@ export default function InventoryPage() {
         }
     };
 
+    const handleTypeChange = (value: ItemType) => {
+        if (editedItem) {
+            setEditedItem({ ...editedItem, type: value });
+        }
+    };
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -113,6 +119,7 @@ export default function InventoryPage() {
               <TableRow>
                 <TableHead>ID</TableHead>
                 <TableHead>Nombre del Item</TableHead>
+                <TableHead>Tipo</TableHead>
                 <TableHead>Cantidad Total</TableHead>
                 <TableHead>Estado Actual</TableHead>
                 <TableHead>Ubicación Actual</TableHead>
@@ -124,6 +131,7 @@ export default function InventoryPage() {
                 <TableRow key={item.id}>
                   <TableCell className="font-mono text-sm">{item.id}</TableCell>
                   <TableCell className="font-medium">{item.name}</TableCell>
+                  <TableCell>{item.type}</TableCell>
                   <TableCell>{item.quantity}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -172,6 +180,19 @@ export default function InventoryPage() {
                             <SelectContent>
                                 {statuses.map(status => (
                                     <SelectItem key={status} value={status}>{status}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="type" className="text-right">Tipo</Label>
+                         <Select onValueChange={handleTypeChange} defaultValue={editedItem.type}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Seleccione un tipo" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {itemTypes.map(type => (
+                                    <SelectItem key={type} value={type}>{type}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
