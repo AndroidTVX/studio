@@ -60,7 +60,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <Link href="#">
+                <Link href="/dashboard/chat">
                   <MessageSquare />
                   Chat Interno
                 </Link>
