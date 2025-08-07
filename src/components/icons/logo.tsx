@@ -4,26 +4,19 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       {...props}
-      xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 100 100"
+      xmlns="http://www.w3.org/2000/svg"
       fill="none"
     >
       <title>SU.Control Logo</title>
       <circle cx="50" cy="50" r="50" fill="#D32F2F" />
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M50 32.5C52.2091 32.5 54 34.2909 54 36.5V39.5H46V36.5C46 34.2909 47.7909 32.5 50 32.5ZM58 43.5V41.5H42V43.5H58ZM50 49.3193L65.7516 43.5H34.2484L50 49.3193ZM66.9957 43.5L68.8105 52.3399C70.612 51.5294 72.0076 50.1506 72.75 48.5H66.9957V43.5H66.9957ZM33.0043 43.5H27.25C27.9924 50.1506 29.388 51.5294 31.1895 52.3399L33.0043 43.5ZM69 66C69 63.6337 66.1944 61.5 63.0084 61.5H36.9916C33.8056 61.5 31 63.6337 31 66V67.5H69V66ZM71 67.5V66C71 62.5376 67.4101 60 63.0084 60H36.9916C32.5899 60 29 62.5376 29 66V67.5H26C26 67.5 28.5376 72.5 35.5 72.5C42.4624 72.5 44 69.5 44 69.5V67.5H56V69.5C56 69.5 57.5376 72.5 64.5 72.5C71.4624 72.5 74 67.5 74 67.5H71Z"
-        fill="white"
-      />
-      <path
-        d="M66.9957 43.5L50 49.3193V67.5H69V66C69 63.6337 66.1944 61.5 63.0084 61.5H50V49.3193L66.9957 43.5Z"
-        fill="white"
-      />
-      <path
-        d="M33.0043 43.5L50 49.3193V67.5H31V66C31 63.6337 33.8056 61.5 36.9916 61.5H50V49.3193L33.0043 43.5Z"
-        fill="white"
-      />
+      <g fill="white">
+        <path d="M50 25 L65 55 L35 55 Z" />
+        <path d="M48 55 L48 40 L52 40 L52 55 Z" />
+        <path d="M30 60 Q40 50, 50 60 T70 60" stroke="white" strokeWidth="4" fill="none" />
+        <path d="M25 70 Q35 60, 50 70 T75 70" stroke="white" strokeWidth="4" fill="none" />
+        <path d="M20 80 Q30 70, 50 80 T80 80" stroke="white" strokeWidth="4" fill="none" />
+      </g>
     </svg>
   );
 }
