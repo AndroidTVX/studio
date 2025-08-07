@@ -1,14 +1,17 @@
-import type { Machine, Transfer, Status, Destination, ItemType, Purchase, Supplier, PurchaseStatus } from './types';
+import type { Machine, Transfer, Status, Destination, ItemType, Purchase, Supplier, PurchaseStatus, Rental, RentalStatus } from './types';
 
 export const statuses: Status[] = ["Estado OK", "Estado NO OK", "Pendiente Reparar", "Baja"];
 export const destinations: Destination[] = ["STP", "Astilleros", "Vilanova", "Exterior", "Nave"];
 export const itemTypes: ItemType[] = ["Accesorio", "Maquina"];
 export const purchaseStatuses: PurchaseStatus[] = ["OK", "Pendiente", "En Tránsito"];
+export const rentalStatuses: RentalStatus[] = ["Activo", "Finalizado", "Pendiente"];
+
 
 export const suppliers: Supplier[] = [
     { id: "PROV-001", name: "Nautiparts S.L." },
     { id: "PROV-002", name: "Accastillage Diffusion" },
     { id: "PROV-003", name: "Suministros Industriales Marítimos" },
+    { id: "PROV-004", name: "Alquileres Maquinaria Mallorca" },
 ];
 
 export const purchases: Purchase[] = [
@@ -16,6 +19,13 @@ export const purchases: Purchase[] = [
     { id: "COMP-002", part: "Filtro de combustible Volvo Penta", supplierId: "PROV-002", orderDate: "2024-07-20", status: "En Tránsito" },
     { id: "COMP-003", part: "Juego de ánodos de zinc", supplierId: "PROV-001", orderDate: "2024-07-22", status: "Pendiente" },
     { id: "COMP-004", part: "Antifouling International Micron 350", supplierId: "PROV-003", orderDate: "2024-07-18", status: "OK" },
+];
+
+export const rentals: Rental[] = [
+    { id: "ALQ-001", item: "Compresor Atlas Copco 500L", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-07-01", endDate: "2024-07-31", status: "Activo" },
+    { id: "ALQ-002", item: "Deshumidificador Industrial", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-07-15", endDate: "2024-08-15", status: "Activo" },
+    { id: "ALQ-003", item: "Baño Portátil (x2)", supplier: "Suministros Industriales Marítimos", startDate: "2024-06-20", endDate: "2024-07-20", status: "Finalizado" },
+    { id: "ALQ-004", item: "Tanque de Aire Comprimido 1000L", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-08-01", endDate: "2024-08-31", status: "Pendiente" },
 ];
 
 

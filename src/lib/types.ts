@@ -41,3 +41,14 @@ export interface Purchase {
     orderDate: string;
     status: PurchaseStatus;
 }
+
+export type RentalStatus = "Activo" | "Finalizado" | "Pendiente";
+
+export interface Rental {
+    id: string;
+    item: string;
+    supplier: string;
+    startDate: string;
+    endDate: string;
+    status: RentalStatus;
+}
