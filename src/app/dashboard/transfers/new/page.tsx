@@ -345,7 +345,7 @@ export default function NewTransferPage() {
                         name="comments"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Comentarios Adicionales</FormLabel>
+                            <FormLabel>Descripción</FormLabel>
                             <FormControl>
                                 <Textarea
                                 placeholder="Describa problemas, deterioros, faltantes, etc."
