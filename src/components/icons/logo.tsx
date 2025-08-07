@@ -10,12 +10,18 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
     >
       <title>SU.Control Logo</title>
       <circle cx="50" cy="50" r="50" fill="#D32F2F" />
-      <g fill="white">
-        <path d="M50 25 L65 55 L35 55 Z" />
-        <path d="M48 55 L48 40 L52 40 L52 55 Z" />
-        <path d="M30 60 Q40 50, 50 60 T70 60" stroke="white" strokeWidth="4" fill="none" />
-        <path d="M25 70 Q35 60, 50 70 T75 70" stroke="white" strokeWidth="4" fill="none" />
-        <path d="M20 80 Q30 70, 50 80 T80 80" stroke="white" strokeWidth="4" fill="none" />
+      <g stroke="white" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {/* Sphinx/Figurehead */}
+        <path d="M40 30 C 42 25, 48 25, 50 30 C 52 25, 58 25, 60 30" />
+        <path d="M50 30 V 55" />
+        <path d="M35 55 H 65" />
+        <path d="M40 40 C 35 45, 35 55, 40 60" />
+        <path d="M60 40 C 65 45, 65 55, 60 60" />
+        <path d="M45 60 V 65" />
+        <path d="M55 60 V 65" />
+        
+        {/* Wave */}
+        <path d="M25 80 Q 37.5 70, 50 80 T 75 80" />
       </g>
     </svg>
   );
