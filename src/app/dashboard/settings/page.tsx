@@ -187,6 +187,13 @@ export default function SettingsPage() {
       description: `Se ha descargado el archivo ${filename}.`,
     });
   };
+  
+  const handleSaveToDrive = () => {
+    toast({
+        title: "Conectando con Google Drive",
+        description: "Se abrirá una ventana para autenticarse y conceder permisos."
+    })
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -388,7 +395,7 @@ export default function SettingsPage() {
               <FileDown className="mr-2 h-4 w-4" />
               Exportar a CSV
             </Button>
-            <Button variant="outline" className="w-full sm:w-auto">
+            <Button variant="outline" className="w-full sm:w-auto" onClick={handleSaveToDrive}>
               <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="mr-2 h-4 w-4"><title>Google Drive</title><path d="M14.4 2.4H9.6L0 17.055 2.4 21.6l4.8-8.31-2.055-3.555L14.4 2.4zM24 17.055l-4.8-8.31-7.2 12.465 2.4 4.155L24 17.055zm-9.6-4.155-2.4-4.155-2.4 4.155 2.4 4.155 2.4-4.155z" fill="currentColor"/></svg>
               Guardar en Google Drive
             </Button>
@@ -404,7 +411,7 @@ export default function SettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col sm:flex-row items-center gap-4">
-          <Button variant="outline" className="w-full sm:w-auto">
+          <Button variant="outline" className="w-full sm:w-auto" onClick={handleSaveToDrive}>
             <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="mr-2 h-4 w-4"><title>Google Drive</title><path d="M14.4 2.4H9.6L0 17.055 2.4 21.6l4.8-8.31-2.055-3.555L14.4 2.4zM24 17.055l-4.8-8.31-7.2 12.465 2.4 4.155L24 17.055zm-9.6-4.155-2.4-4.155-2.4 4.155 2.4 4.155 2.4-4.155z" fill="currentColor"/></svg>
             Conectar con Google Drive
           </Button>
