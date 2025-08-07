@@ -11,14 +11,19 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       <title>SU.Control Logo</title>
       <circle cx="50" cy="50" r="50" fill="currentColor" />
       <path
-        d="M62.5 35h-25v-5h25v5zM50 40l17.5 15H32.5L50 40zM65 57.5v5H35v-5h30zM70 65H30l5 10h30l5-10z"
-        fill="white"
+        d="M25 62.5 C 35 52.5, 45 47.5, 55 52.5 S 75 67.5, 75 62.5 M25 62.5 C 35 72.5, 45 77.5, 55 72.5 S 75 57.5, 75 62.5"
         stroke="white"
-        strokeWidth="2"
+        strokeWidth="5"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        fill="none"
       />
-      <path d="M50 40V65" stroke="currentColor" strokeWidth="2" />
+      <path
+        d="M75 37.5 C 70 45, 60 52.5, 50 52.5 C 40 52.5, 30 45, 25 37.5"
+        stroke="white"
+        strokeWidth="5"
+        strokeLinecap="round"
+        fill="none"
+      />
     </svg>
   );
 }
