@@ -19,6 +19,7 @@ import {
   Settings,
   Warehouse,
   MessageSquare,
+  ShoppingCart,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -47,6 +48,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <Link href="/dashboard/inventory">
                   <Warehouse />
                   Inventario
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/purchases">
+                  <ShoppingCart />
+                  Compras
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

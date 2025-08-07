@@ -1,8 +1,23 @@
-import type { Machine, Transfer, Status, Destination, ItemType } from './types';
+import type { Machine, Transfer, Status, Destination, ItemType, Purchase, Supplier, PurchaseStatus } from './types';
 
 export const statuses: Status[] = ["Estado OK", "Estado NO OK", "Pendiente Reparar", "Baja"];
 export const destinations: Destination[] = ["STP", "Astilleros", "Vilanova", "Exterior", "Nave"];
 export const itemTypes: ItemType[] = ["Accesorio", "Maquina"];
+export const purchaseStatuses: PurchaseStatus[] = ["OK", "Pendiente", "En Tránsito"];
+
+export const suppliers: Supplier[] = [
+    { id: "PROV-001", name: "Nautiparts S.L." },
+    { id: "PROV-002", name: "Accastillage Diffusion" },
+    { id: "PROV-003", name: "Suministros Industriales Marítimos" },
+];
+
+export const purchases: Purchase[] = [
+    { id: "COMP-001", part: "Bomba de achique Rule 2000", supplierId: "PROV-001", orderDate: "2024-07-15", status: "OK" },
+    { id: "COMP-002", part: "Filtro de combustible Volvo Penta", supplierId: "PROV-002", orderDate: "2024-07-20", status: "En Tránsito" },
+    { id: "COMP-003", part: "Juego de ánodos de zinc", supplierId: "PROV-001", orderDate: "2024-07-22", status: "Pendiente" },
+    { id: "COMP-004", part: "Antifouling International Micron 350", supplierId: "PROV-003", orderDate: "2024-07-18", status: "OK" },
+];
+
 
 export const inventory: Machine[] = [
     { id: "ACC-001", name: "Acople Inox 3/4” 1”", type: "Accesorio", quantity: 4, status: "Estado OK", location: "Nave" },

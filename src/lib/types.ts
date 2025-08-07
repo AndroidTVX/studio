@@ -27,4 +27,17 @@ export interface Transfer {
     comments?: string;
 }
 
-    
+export type PurchaseStatus = "OK" | "Pendiente" | "En Tránsito";
+
+export interface Supplier {
+    id: string;
+    name: string;
+}
+
+export interface Purchase {
+    id: string;
+    part: string;
+    supplierId: string;
+    orderDate: string;
+    status: PurchaseStatus;
+}
