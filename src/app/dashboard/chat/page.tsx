@@ -31,7 +31,6 @@ export default function ChatPage() {
         return () => unsubscribe();
     }, [role]);
 
-
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         if (newMessage.trim() === '') return;
