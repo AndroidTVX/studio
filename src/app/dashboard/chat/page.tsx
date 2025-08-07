@@ -2,60 +2,55 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Send } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-
-interface Message {
-  id: number;
-  text: string;
-  sender: 'Admin' | 'Juan Pérez' | 'Ana Gómez';
-  avatar: string;
-  isCurrentUser: boolean;
-}
-
-const initialMessages: Message[] = [
-  { id: 1, text: "Hola equipo, ¿cómo va el proyecto del Yate 'Sirena'?", sender: 'Admin', avatar: 'https://placehold.co/100x100.png', isCurrentUser: true },
-  { id: 2, text: "¡Hola! Todo en orden por aquí. La Hidrolavadora Kärcher ya está en STP.", sender: 'Juan Pérez', avatar: 'https://placehold.co/100x100.png', isCurrentUser: false },
-  { id: 3, text: "Recibido. Yo estoy coordinando el traslado de la aspiradora a Vilanova.", sender: 'Ana Gómez', avatar: 'https://placehold.co/100x100.png', isCurrentUser: false },
-  { id: 4, text: "Perfecto, gracias por la actualización. Manténganme informado.", sender: 'Admin', avatar: 'https://placehold.co/100x100.png', isCurrentUser: true },
-];
-
+import { useAuth } from '@/context/AuthContext';
+import { sendMessage, getMessages } from '@/lib/chatService';
+import type { Message } from '@/lib/types';
 
 export default function ChatPage() {
-    const [messages, setMessages] = useState<Message[]>(initialMessages);
+    const { role } = useAuth();
+    const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-    const handleSendMessage = (e: React.FormEvent) => {
+    useEffect(() => {
+        const unsubscribe = getMessages((newMessages) => {
+            const processedMessages = newMessages.map(msg => ({
+                ...msg,
+                isCurrentUser: msg.sender === role,
+            }));
+            setMessages(processedMessages);
+        });
+
+        return () => unsubscribe();
+    }, [role]);
+
+
+    const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         if (newMessage.trim() === '') return;
 
-        const message: Message = {
-            id: messages.length + 1,
+        const messageData = {
             text: newMessage,
-            sender: 'Admin',
+            sender: role,
             avatar: 'https://placehold.co/100x100.png',
-            isCurrentUser: true,
         };
 
-        setMessages([...messages, message]);
+        await sendMessage(messageData);
         setNewMessage('');
     };
 
     useEffect(() => {
-        // TODO: This is a temp fix to scroll to bottom.
-        // A better solution would be to use a proper scroll-to-bottom implementation
-        setTimeout(() => {
-            const viewport = scrollAreaRef.current?.querySelector('div');
-            if (viewport) {
-                viewport.scrollTop = viewport.scrollHeight;
-            }
-        }, 100)
+        const viewport = scrollAreaRef.current?.querySelector('div[data-radix-scroll-area-viewport]');
+        if (viewport) {
+            viewport.scrollTop = viewport.scrollHeight;
+        }
     }, [messages]);
 
     return (
@@ -86,7 +81,7 @@ export default function ChatPage() {
                                     {msg.isCurrentUser && (
                                         <Avatar className="h-8 w-8">
                                             <AvatarImage src={msg.avatar} alt={msg.sender} data-ai-hint="user avatar" />
-                                            <AvatarFallback>{msg.sender.charAt(0)}</AvatarFallback>
+                                            <AvatarFallback>{role.charAt(0)}</Fallback>
                                         </Avatar>
                                      )}
                                 </div>
