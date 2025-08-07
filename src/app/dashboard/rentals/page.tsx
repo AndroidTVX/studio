@@ -54,6 +54,7 @@ import {
   } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { useSuppliers } from "@/context/SupplierContext";
+import Link from "next/link";
 
 const rentalFormSchema = z.object({
     item: z.string().min(1, "El nombre del item es requerido."),
@@ -278,6 +279,11 @@ export default function RentalsPage() {
                     </Form>
                 </DialogContent>
              </Dialog>
+              {role === 'Admin' && (
+                <Button variant="outline" asChild>
+                    <Link href="/dashboard/settings">Gestionar Proveedores</Link>
+                </Button>
+            )}
         </div>
       </div>
 
@@ -296,7 +302,7 @@ export default function RentalsPage() {
                 <TableHead>Barco</TableHead>
                 <TableHead>Ubicación</TableHead>
                 <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
+                {role === 'Admin' && <TableHead className="text-right">Acciones</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -314,8 +320,8 @@ export default function RentalsPage() {
                         <Badge variant={getStatusBadgeVariant(item.status)}>{item.status}</Badge>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
-                    {role === 'Admin' && (
+                  {role === 'Admin' && (
+                    <TableCell className="text-right">
                         <>
                             <Button variant="ghost" size="icon">
                                 <Edit className="h-4 w-4" />
@@ -326,8 +332,8 @@ export default function RentalsPage() {
                                 <span className="sr-only">Eliminar</span>
                             </Button>
                         </>
-                    )}
-                  </TableCell>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

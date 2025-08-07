@@ -248,7 +248,7 @@ export default function PurchasesPage() {
                 <TableHead>Proveedor</TableHead>
                 <TableHead>Fecha Pedido</TableHead>
                 <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
+                {role === 'Admin' && <TableHead className="text-right">Acciones</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -263,9 +263,8 @@ export default function PurchasesPage() {
                         <Badge variant={getStatusBadgeVariant(item.status)}>{item.status}</Badge>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
-                    {role === 'Admin' && (
-                        <>
+                  {role === 'Admin' && (
+                    <TableCell className="text-right">
                             <Button variant="ghost" size="icon">
                                 <Edit className="h-4 w-4" />
                                 <span className="sr-only">Editar</span>
@@ -274,9 +273,8 @@ export default function PurchasesPage() {
                                 <Trash2 className="h-4 w-4" />
                                 <span className="sr-only">Eliminar</span>
                             </Button>
-                        </>
-                    )}
-                  </TableCell>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

@@ -131,7 +131,7 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle>Gestión de Proveedores</CardTitle>
           <CardDescription>
-            Añade, edita o elimina proveedores. Estos se usarán en las secciones de Pedidos y Alquileres.
+            Añade, edita o elimina proveedores. {role !== 'Admin' && 'Esta función solo está disponible para Administradores.'}
           </CardDescription>
         </CardHeader>
         <CardContent>

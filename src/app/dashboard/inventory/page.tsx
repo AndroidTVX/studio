@@ -131,7 +131,7 @@ export default function InventoryPage() {
                 <TableHead>Cantidad Total</TableHead>
                 <TableHead>Estado Actual</TableHead>
                 <TableHead>Ubicación Actual</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
+                {role === 'Admin' && <TableHead className="text-right">Acciones</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -148,14 +148,14 @@ export default function InventoryPage() {
                     </div>
                   </TableCell>
                   <TableCell>{item.location}</TableCell>
-                  <TableCell className="text-right">
-                    {role === 'Admin' && (
+                   {role === 'Admin' && (
+                    <TableCell className="text-right">
                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(item)}>
                             <Edit className="h-4 w-4" />
                             <span className="sr-only">Editar</span>
                         </Button>
-                    )}
-                  </TableCell>
+                    </TableCell>
+                   )}
                 </TableRow>
               ))}
             </TableBody>
