@@ -13,7 +13,7 @@ export default function LoginForm() {
       <Card className="mx-auto max-w-sm w-full shadow-2xl">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Logo className="h-12 w-12" />
+            <Logo className="h-16 w-16 text-primary" />
           </div>
           <CardTitle className="text-2xl font-headline">SU.Control</CardTitle>
           <CardDescription>
