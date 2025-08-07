@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit } from "lucide-react";
 import { inventory as initialInventory } from "@/lib/data";
-import { Machine, Status, ItemType } from "@/lib/types";
+import { Machine, Status, ItemType, Destination } from "@/lib/types";
 import { StatusOkIcon, StatusNotOkIcon, StatusPendingIcon, StatusDownIcon } from "@/components/icons/status-icons";
 import {
     Dialog,
@@ -40,7 +40,7 @@ import {
     SelectTrigger,
     SelectValue,
   } from "@/components/ui/select";
-import { statuses, itemTypes } from "@/lib/data";
+import { statuses, itemTypes, destinations } from "@/lib/data";
 
 
 function getStatusIcon(status: Status) {
@@ -95,6 +95,12 @@ export default function InventoryPage() {
     const handleTypeChange = (value: ItemType) => {
         if (editedItem) {
             setEditedItem({ ...editedItem, type: value });
+        }
+    };
+
+    const handleLocationChange = (value: Destination) => {
+        if (editedItem) {
+            setEditedItem({ ...editedItem, location: value });
         }
     };
 
@@ -193,6 +199,19 @@ export default function InventoryPage() {
                             <SelectContent>
                                 {itemTypes.map(type => (
                                     <SelectItem key={type} value={type}>{type}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="location" className="text-right">Ubicación</Label>
+                         <Select onValueChange={handleLocationChange} defaultValue={editedItem.location}>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Seleccione una ubicación" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {destinations.map(dest => (
+                                    <SelectItem key={dest} value={dest}>{dest}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
