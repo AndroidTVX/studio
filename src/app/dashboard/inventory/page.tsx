@@ -136,7 +136,7 @@ export default function InventoryPage() {
               {inventory.map((item: Machine) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-mono text-sm">{item.id}</TableCell>
-                  <TableCell className="font-medium">{item.name}</TableCell>
+                  <TableCell className="font-medium text-xs">{item.name}</TableCell>
                   <TableCell>{item.type}</TableCell>
                   <TableCell>{item.quantity}</TableCell>
                   <TableCell>
