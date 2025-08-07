@@ -51,4 +51,6 @@ export interface Rental {
     startDate: string;
     endDate: string;
     status: RentalStatus;
+    boat: string;
+    location: Destination;
 }

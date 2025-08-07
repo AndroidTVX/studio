@@ -22,10 +22,10 @@ export const purchases: Purchase[] = [
 ];
 
 export const rentals: Rental[] = [
-    { id: "ALQ-001", item: "Compresor Atlas Copco 500L", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-07-01", endDate: "2024-07-31", status: "Activo" },
-    { id: "ALQ-002", item: "Deshumidificador Industrial", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-07-15", endDate: "2024-08-15", status: "Activo" },
-    { id: "ALQ-003", item: "Baño Portátil (x2)", supplier: "Suministros Industriales Marítimos", startDate: "2024-06-20", endDate: "2024-07-20", status: "Finalizado" },
-    { id: "ALQ-004", item: "Tanque de Aire Comprimido 1000L", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-08-01", endDate: "2024-08-31", status: "Pendiente" },
+    { id: "ALQ-001", item: "Compresor Atlas Copco 500L", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-07-01", endDate: "2024-07-31", status: "Activo", boat: "Yate 'Sirena'", location: "STP" },
+    { id: "ALQ-002", item: "Deshumidificador Industrial", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-07-15", endDate: "2024-08-15", status: "Activo", boat: "Velero 'Alba'", location: "Astilleros" },
+    { id: "ALQ-003", item: "Baño Portátil (x2)", supplier: "Suministros Industriales Marítimos", startDate: "2024-06-20", endDate: "2024-07-20", status: "Finalizado", boat: "Catamarán 'Olas'", location: "Vilanova" },
+    { id: "ALQ-004", item: "Tanque de Aire Comprimido 1000L", supplier: "Alquileres Maquinaria Mallorca", startDate: "2024-08-01", endDate: "2024-08-31", status: "Pendiente", boat: "Yate 'Poseidón'", location: "STP" },
 ];
 
 
@@ -185,3 +185,4 @@ export const recentTransfers: Transfer[] = [
 ];
 
     
+

@@ -75,10 +75,12 @@ export default function RentalsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Equipo Alquilado</TableHead>
+                <TableHead>Nombre de lo Alquilado</TableHead>
                 <TableHead>Proveedor</TableHead>
-                <TableHead>Fecha Inicio</TableHead>
-                <TableHead>Fecha Fin</TableHead>
+                <TableHead>Fecha de Entrega</TableHead>
+                <TableHead>Fecha de Devolución</TableHead>
+                <TableHead>Barco</TableHead>
+                <TableHead>Ubicación</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
@@ -90,6 +92,8 @@ export default function RentalsPage() {
                   <TableCell>{item.supplier}</TableCell>
                   <TableCell>{item.startDate}</TableCell>
                   <TableCell>{item.endDate}</TableCell>
+                  <TableCell>{item.boat}</TableCell>
+                  <TableCell>{item.location}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                         {getStatusIcon(item.status)}
