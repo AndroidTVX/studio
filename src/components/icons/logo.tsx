@@ -5,14 +5,22 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
     <svg
       {...props}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
+      viewBox="0 0 100 100"
       fill="none"
     >
-        <title>SU.Control Logo</title>
-        <circle cx="12" cy="12" r="11" fill="black"/>
-        <path d="M6 15.5C6 15.5 8 13.5 12 13.5C16 13.5 18 15.5 18 15.5V17.5H6V15.5Z" fill="white" stroke="white" strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M9.5 8.5L12 5.5L14.5 8.5H9.5Z" fill="white" stroke="white" strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M12 8.5V13.5" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+      <title>SU.Control Logo</title>
+      <circle cx="50" cy="50" r="50" fill="black" />
+      <path
+        d="M29 70C33.3333 63.3333 42.6 57.2 55 60V70H29Z"
+        fill="white"
+      />
+      <path
+        d="M55 30V60M55 42C66.5 42 71 49 71 53C71 57 66.5 64 55 64"
+        stroke="white"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
