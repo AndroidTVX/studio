@@ -22,7 +22,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
-import { rentals as initialRentals, rentalStatuses, destinations, suppliers } from "@/lib/data";
+import { rentals as initialRentals, rentalStatuses, destinations } from "@/lib/data";
 import { Rental, RentalStatus, Destination } from "@/lib/types";
 import { CheckCircle, Clock, Ban } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -53,6 +53,7 @@ import {
     SelectValue,
   } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
+import { useSuppliers } from "@/context/SupplierContext";
 
 const rentalFormSchema = z.object({
     item: z.string().min(1, "El nombre del item es requerido."),
@@ -95,6 +96,7 @@ function getStatusIcon(status: RentalStatus) {
 export default function RentalsPage() {
     const { role } = useAuth();
     const { toast } = useToast();
+    const { suppliers } = useSuppliers();
     const [rentals, setRentals] = useState<Rental[]>(initialRentals);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 

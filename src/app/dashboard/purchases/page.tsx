@@ -23,8 +23,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
-import { purchases as initialPurchases, suppliers as initialSuppliers, purchaseStatuses } from "@/lib/data";
-import { Purchase, Supplier, PurchaseStatus } from "@/lib/types";
+import { purchases as initialPurchases, purchaseStatuses } from "@/lib/data";
+import { Purchase, PurchaseStatus } from "@/lib/types";
 import {
     Dialog,
     DialogContent,
@@ -44,7 +44,6 @@ import {
     FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
@@ -55,6 +54,8 @@ import {
 import { CheckCircle, Clock, Truck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/use-toast";
+import { useSuppliers } from "@/context/SupplierContext";
+import Link from "next/link";
 
 const purchaseFormSchema = z.object({
     part: z.string().min(1, "El nombre de la pieza es requerido."),
@@ -95,8 +96,8 @@ function getStatusBadgeVariant(status: PurchaseStatus) {
 export default function PurchasesPage() {
     const { role } = useAuth();
     const { toast } = useToast();
+    const { suppliers, getSupplierName } = useSuppliers();
     const [purchases, setPurchases] = useState<Purchase[]>(initialPurchases);
-    const [suppliers, setSuppliers] = useState<Supplier[]>(initialSuppliers);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
     const form = useForm<PurchaseFormValues>({
@@ -108,10 +109,6 @@ export default function PurchasesPage() {
             status: "Pendiente",
         }
     });
-
-    const getSupplierName = (supplierId: string) => {
-        return suppliers.find(s => s.id === supplierId)?.name || 'N/A';
-    }
 
     const handleAddPurchase = (data: PurchaseFormValues) => {
         const newPurchase: Purchase = {
@@ -232,8 +229,8 @@ export default function PurchasesPage() {
              </Dialog>
 
             {role === 'Admin' && (
-                <Button variant="outline">
-                    Gestionar Proveedores
+                <Button variant="outline" asChild>
+                    <Link href="/dashboard/settings">Gestionar Proveedores</Link>
                 </Button>
             )}
         </div>

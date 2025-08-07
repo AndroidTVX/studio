@@ -27,10 +27,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { AuthProvider } from "@/context/AuthContext";
+import { SupplierProvider } from "@/context/SupplierContext";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
+      <SupplierProvider>
         <SidebarProvider>
         <Sidebar>
             <SidebarHeader>
@@ -110,6 +112,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </main>
         </SidebarInset>
         </SidebarProvider>
+      </SupplierProvider>
     </AuthProvider>
   );
 }

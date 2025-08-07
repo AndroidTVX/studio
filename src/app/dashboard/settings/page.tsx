@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -12,17 +13,83 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { UserPlus, Save, Power } from "lucide-react";
+import { UserPlus, Save, Power, PlusCircle, Edit, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
+import { useSuppliers } from "@/context/SupplierContext";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useToast } from "@/components/ui/use-toast";
+import type { Supplier } from "@/lib/types";
 
 export default function SettingsPage() {
   const { role, logout } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
+  const { suppliers, addSupplier, updateSupplier, deleteSupplier } = useSuppliers();
+
+  const [isAddSupplierOpen, setIsAddSupplierOpen] = useState(false);
+  const [isEditSupplierOpen, setIsEditSupplierOpen] = useState(false);
+  const [isDeleteSupplierOpen, setIsDeleteSupplierOpen] = useState(false);
+  const [newSupplierName, setNewSupplierName] = useState("");
+  const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
 
   const handleLogout = () => {
     logout();
     router.push('/login');
+  }
+
+  const handleAddSupplier = () => {
+    if (newSupplierName.trim()) {
+      addSupplier(newSupplierName);
+      toast({ title: "Proveedor añadido", description: `Se ha añadido a ${newSupplierName}.` });
+      setNewSupplierName("");
+      setIsAddSupplierOpen(false);
+    }
+  };
+
+  const handleEditSupplier = () => {
+    if (selectedSupplier && selectedSupplier.name.trim()) {
+      updateSupplier(selectedSupplier.id, selectedSupplier.name);
+      toast({ title: "Proveedor actualizado", description: "Se han guardado los cambios." });
+      setSelectedSupplier(null);
+      setIsEditSupplierOpen(false);
+    }
+  };
+  
+  const handleDeleteSupplier = () => {
+      if (selectedSupplier) {
+          deleteSupplier(selectedSupplier.id);
+          toast({ title: "Proveedor eliminado", description: `${selectedSupplier.name} ha sido eliminado.` });
+          setSelectedSupplier(null);
+          setIsDeleteSupplierOpen(false);
+      }
+  };
+
+  const openEditDialog = (supplier: Supplier) => {
+    setSelectedSupplier({ ...supplier });
+    setIsEditSupplierOpen(true);
+  };
+
+  const openDeleteDialog = (supplier: Supplier) => {
+      setSelectedSupplier(supplier);
+      setIsDeleteSupplierOpen(true);
   }
 
   return (
@@ -30,7 +97,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-3xl font-bold font-headline">Configuración</h1>
         <p className="text-muted-foreground">
-          Gestionar usuarios, datos y preferencias de la aplicación.
+          Gestionar usuarios, proveedores, datos y preferencias de la aplicación.
         </p>
       </div>
 
@@ -57,6 +124,96 @@ export default function SettingsPage() {
                 La contraseña de 8 dígitos (mayúsculas, minúsculas, símbolos, números) se generará y deberá ser compartida de forma segura.
             </p>
            )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Gestión de Proveedores</CardTitle>
+          <CardDescription>
+            Añade, edita o elimina proveedores. Estos se usarán en las secciones de Pedidos y Alquileres.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+            <div className="flex justify-end mb-4">
+                 <Dialog open={isAddSupplierOpen} onOpenChange={setIsAddSupplierOpen}>
+                    <DialogTrigger asChild>
+                        <Button disabled={role !== 'Admin'} onClick={() => setIsAddSupplierOpen(true)}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Añadir Proveedor
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Añadir Nuevo Proveedor</DialogTitle>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <Label htmlFor="new-supplier-name">Nombre del Proveedor</Label>
+                            <Input id="new-supplier-name" value={newSupplierName} onChange={(e) => setNewSupplierName(e.target.value)} />
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild><Button variant="secondary">Cancelar</Button></DialogClose>
+                            <Button onClick={handleAddSupplier}>Guardar Proveedor</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </div>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Nombre del Proveedor</TableHead>
+                        <TableHead className="text-right">Acciones</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {suppliers.map(supplier => (
+                        <TableRow key={supplier.id}>
+                            <TableCell className="font-medium">{supplier.name}</TableCell>
+                            <TableCell className="text-right">
+                                <Button variant="ghost" size="icon" disabled={role !== 'Admin'} onClick={() => openEditDialog(supplier)}>
+                                    <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button variant="ghost" size="icon" disabled={role !== 'Admin'} onClick={() => openDeleteDialog(supplier)}>
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+             {/* Edit Dialog */}
+            <Dialog open={isEditSupplierOpen} onOpenChange={setIsEditSupplierOpen}>
+                <DialogContent>
+                    <DialogHeader><DialogTitle>Editar Proveedor</DialogTitle></DialogHeader>
+                    {selectedSupplier && (
+                        <>
+                        <div className="grid gap-4 py-4">
+                            <Label htmlFor="edit-supplier-name">Nombre del Proveedor</Label>
+                            <Input id="edit-supplier-name" value={selectedSupplier.name} onChange={(e) => setSelectedSupplier({...selectedSupplier, name: e.target.value})} />
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild><Button variant="secondary">Cancelar</Button></DialogClose>
+                            <Button onClick={handleEditSupplier}>Guardar Cambios</Button>
+                        </DialogFooter>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
+            {/* Delete Dialog */}
+            <Dialog open={isDeleteSupplierOpen} onOpenChange={setIsDeleteSupplierOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>¿Estás seguro?</DialogTitle>
+                        <DialogDescription>
+                            Esta acción no se puede deshacer. ¿Seguro que quieres eliminar a {selectedSupplier?.name}?
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild><Button variant="secondary">Cancelar</Button></DialogClose>
+                        <Button variant="destructive" onClick={handleDeleteSupplier}>Eliminar</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </CardContent>
       </Card>
 
