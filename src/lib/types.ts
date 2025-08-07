@@ -18,6 +18,7 @@ export interface Machine {
     quantity: number;
     status: Status;
     location: Destination;
+    media?: string;
 }
 
 export interface Transfer {
