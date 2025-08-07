@@ -10,7 +10,7 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
     >
       <title>SU.Control Logo</title>
       <circle cx="50" cy="50" r="50" fill="#D32F2F" />
-      <g stroke="white" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g stroke="white" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round">
         {/* Sphinx/Figurehead */}
         <path d="M40 30 C 42 25, 48 25, 50 30 C 52 25, 58 25, 60 30" />
         <path d="M50 30 V 55" />
