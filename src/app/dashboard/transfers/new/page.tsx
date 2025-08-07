@@ -28,8 +28,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
 import { inventory, destinations, statuses } from "@/lib/data";
-import { Camera, RefreshCcw } from "lucide-react";
+import { Camera, RefreshCcw, Upload } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const transferFormSchema = z.object({
   item: z.string({ required_error: "Debe seleccionar una máquina." }),
@@ -48,35 +49,30 @@ export default function NewTransferPage() {
     const { toast } = useToast();
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
     const [capturedImage, setCapturedImage] = useState<string | null>(null);
+    const [activeTab, setActiveTab] = useState("camera");
 
 
     const form = useForm<TransferFormValues>({
         resolver: zodResolver(transferFormSchema),
         defaultValues: {
-        boat: "",
-        responsible: "",
-        recipient: "",
-        comments: "",
+            boat: "",
+            responsible: "",
+            recipient: "",
+            comments: "",
         },
     });
 
     useEffect(() => {
         const getCameraPermission = async () => {
           try {
-            // Check for mediaDevices support
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 console.error('getUserMedia not supported on this browser');
                 setHasCameraPermission(false);
-                toast({
-                  variant: 'destructive',
-                  title: 'Cámara no soportada',
-                  description: 'Tu navegador no soporta el acceso a la cámara.',
-                });
                 return;
             }
-
             const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
             setHasCameraPermission(true);
     
@@ -86,24 +82,27 @@ export default function NewTransferPage() {
           } catch (error) {
             console.error('Error accessing camera:', error);
             setHasCameraPermission(false);
-            toast({
-              variant: 'destructive',
-              title: 'Acceso a la cámara denegado',
-              description: 'Por favor, habilita los permisos de la cámara en la configuración de tu navegador.',
-            });
+            if (activeTab === 'camera') {
+              toast({
+                variant: 'destructive',
+                title: 'Acceso a la cámara denegado',
+                description: 'Por favor, habilita los permisos de la cámara en la configuración de tu navegador.',
+              });
+            }
           }
         };
     
-        getCameraPermission();
+        if (activeTab === 'camera') {
+            getCameraPermission();
+        }
 
         return () => {
-            // Cleanup: stop video stream when component unmounts
             if (videoRef.current && videoRef.current.srcObject) {
                 const stream = videoRef.current.srcObject as MediaStream;
                 stream.getTracks().forEach(track => track.stop());
             }
         }
-    }, [toast]);
+    }, [toast, activeTab]);
 
     const handleCapture = () => {
         const video = videoRef.current;
@@ -119,9 +118,25 @@ export default function NewTransferPage() {
         }
     };
 
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target?.result as string;
+                setCapturedImage(dataUrl);
+                form.setValue('image', dataUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleRetake = () => {
         setCapturedImage(null);
         form.setValue('image', undefined);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
     };
 
 
@@ -260,44 +275,65 @@ export default function NewTransferPage() {
                         name="image"
                         render={() => (
                             <FormItem>
-                                <FormLabel>Registrar Imagen (Cámara)</FormLabel>
+                                <FormLabel>Registrar Imagen</FormLabel>
                                 <FormControl>
                                     <Card>
                                         <CardContent className="p-4 space-y-4">
                                             {capturedImage ? (
                                                 <div className="space-y-4">
-                                                    <img src={capturedImage} alt="Captured" className="rounded-md w-full" data-ai-hint="captured photo" />
+                                                    <img src={capturedImage} alt="Preview" className="rounded-md w-full" data-ai-hint="captured photo" />
                                                     <Button onClick={handleRetake} variant="outline" className="w-full">
                                                         <RefreshCcw className="mr-2 h-4 w-4" />
-                                                        Tomar de nuevo
+                                                        {activeTab === 'camera' ? 'Tomar de nuevo' : 'Elegir otra imagen'}
                                                     </Button>
                                                 </div>
                                             ) : (
-                                                <div className="space-y-4">
-                                                    <div className="relative w-full aspect-video bg-muted rounded-md overflow-hidden">
-                                                        <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
-                                                        {hasCameraPermission === false && (
-                                                          <div className="absolute inset-0 flex items-center justify-center p-4">
-                                                              <Alert variant="destructive">
-                                                                  <AlertTitle>Cámara no disponible</AlertTitle>
-                                                                  <AlertDescription>
-                                                                    No se pudo acceder a la cámara. Por favor, revisa los permisos.
-                                                                  </AlertDescription>
-                                                              </Alert>
-                                                          </div>
-                                                        )}
-                                                    </div>
-                                                    <Button onClick={handleCapture} disabled={hasCameraPermission !== true} className="w-full">
-                                                        <Camera className="mr-2 h-4 w-4" />
-                                                        Capturar Foto
-                                                    </Button>
-                                                </div>
+                                                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                                                    <TabsList className="grid w-full grid-cols-2">
+                                                        <TabsTrigger value="camera">Cámara</TabsTrigger>
+                                                        <TabsTrigger value="upload">Subir Archivo</TabsTrigger>
+                                                    </TabsList>
+                                                    <TabsContent value="camera" className="mt-4">
+                                                        <div className="space-y-4">
+                                                            <div className="relative w-full aspect-video bg-muted rounded-md overflow-hidden">
+                                                                <video ref={videoRef} className="w-full h-full object-cover" autoPlay playsInline muted />
+                                                                {hasCameraPermission === false && (
+                                                                <div className="absolute inset-0 flex items-center justify-center p-4">
+                                                                    <Alert variant="destructive">
+                                                                        <AlertTitle>Cámara no disponible</AlertTitle>
+                                                                        <AlertDescription>
+                                                                            No se pudo acceder a la cámara. Por favor, revisa los permisos.
+                                                                        </AlertDescription>
+                                                                    </Alert>
+                                                                </div>
+                                                                )}
+                                                            </div>
+                                                            <Button onClick={handleCapture} disabled={hasCameraPermission !== true} className="w-full">
+                                                                <Camera className="mr-2 h-4 w-4" />
+                                                                Capturar Foto
+                                                            </Button>
+                                                        </div>
+                                                    </TabsContent>
+                                                    <TabsContent value="upload" className="mt-4">
+                                                        <div className="flex flex-col items-center justify-center space-y-4 p-8 bg-muted/50 rounded-md">
+                                                            <Upload className="h-10 w-10 text-muted-foreground" />
+                                                            <p className="text-muted-foreground text-center">Selecciona un archivo de imagen</p>
+                                                            <Input 
+                                                                ref={fileInputRef}
+                                                                type="file" 
+                                                                accept="image/*" 
+                                                                onChange={handleFileChange}
+                                                                className="w-full max-w-xs"
+                                                            />
+                                                        </div>
+                                                    </TabsContent>
+                                                </Tabs>
                                             )}
                                         </CardContent>
                                     </Card>
                                 </FormControl>
                                 <FormDescription>
-                                    Capture una imagen del estado actual del item.
+                                    Capture o suba una imagen del estado actual del item.
                                 </FormDescription>
                                 <FormMessage />
                                 <canvas ref={canvasRef} className="hidden"></canvas>
