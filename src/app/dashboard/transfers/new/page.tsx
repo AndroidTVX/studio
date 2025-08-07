@@ -363,12 +363,12 @@ export default function NewTransferPage() {
                                                             <div className="flex gap-2">
                                                                 <Button onClick={handleCapture} disabled={hasCameraPermission !== true || isRecording} className="w-full">
                                                                     <Camera className="mr-2 h-4 w-4" />
-                                                                    Capturar Foto
+                                                                    Fotos
                                                                 </Button>
                                                                 {!isRecording ? (
                                                                     <Button onClick={handleStartRecording} disabled={hasCameraPermission !== true} className="w-full">
                                                                         <Video className="mr-2 h-4 w-4" />
-                                                                        Iniciar Grabación
+                                                                        Video
                                                                     </Button>
                                                                 ) : (
                                                                     <Button onClick={handleStopRecording} variant="destructive" className="w-full">
