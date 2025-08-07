@@ -9,20 +9,19 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       fill="none"
     >
       <title>SU.Control Logo</title>
-      <circle cx="50" cy="50" r="50" fill="currentColor" />
+      <defs>
+        <linearGradient id="logoGradient" x1="50" y1="0" x2="50" y2="100" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#D43A2A" />
+          <stop offset="1" stopColor="#F06533" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="50" fill="url(#logoGradient)" />
       <path
-        d="M25 62.5 C 35 52.5, 45 47.5, 55 52.5 S 75 67.5, 75 62.5 M25 62.5 C 35 72.5, 45 77.5, 55 72.5 S 75 57.5, 75 62.5"
+        d="M65.625 25C54.375 31.25 46.875 40.625 53.125 50C59.375 59.375 50.625 68.75 34.375 75"
         stroke="white"
-        strokeWidth="5"
+        strokeWidth="10"
         strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M75 37.5 C 70 45, 60 52.5, 50 52.5 C 40 52.5, 30 45, 25 37.5"
-        stroke="white"
-        strokeWidth="5"
-        strokeLinecap="round"
-        fill="none"
+        strokeLinejoin="round"
       />
     </svg>
   );
