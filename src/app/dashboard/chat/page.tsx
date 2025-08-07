@@ -51,7 +51,7 @@ export default function ChatPage() {
         if (viewport) {
             viewport.scrollTop = viewport.scrollHeight;
         }
-    }, [messages])
+    }, [messages]);
 
     return (
         <div className="flex flex-col h-[calc(100vh-150px)]">
