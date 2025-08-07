@@ -2,6 +2,9 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
     Card,
     CardContent,
@@ -30,7 +33,16 @@ import {
     DialogDescription,
     DialogFooter,
     DialogClose,
+    DialogTrigger,
   } from "@/components/ui/dialog";
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -42,6 +54,16 @@ import {
   } from "@/components/ui/select";
 import { CheckCircle, Clock, Truck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/components/ui/use-toast";
+
+const purchaseFormSchema = z.object({
+    part: z.string().min(1, "El nombre de la pieza es requerido."),
+    supplierId: z.string().min(1, "El proveedor es requerido."),
+    orderDate: z.string().min(1, "La fecha del pedido es requerida."),
+    status: z.nativeEnum(PurchaseStatus),
+});
+
+type PurchaseFormValues = z.infer<typeof purchaseFormSchema>;
 
 function getStatusBadgeVariant(status: PurchaseStatus) {
     switch (status) {
@@ -72,12 +94,39 @@ function getStatusBadgeVariant(status: PurchaseStatus) {
 
 export default function PurchasesPage() {
     const { role } = useAuth();
+    const { toast } = useToast();
     const [purchases, setPurchases] = useState<Purchase[]>(initialPurchases);
     const [suppliers, setSuppliers] = useState<Supplier[]>(initialSuppliers);
+    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+
+    const form = useForm<PurchaseFormValues>({
+        resolver: zodResolver(purchaseFormSchema),
+        defaultValues: {
+            part: "",
+            supplierId: "",
+            orderDate: new Date().toISOString().split("T")[0],
+            status: "Pendiente",
+        }
+    });
 
     const getSupplierName = (supplierId: string) => {
         return suppliers.find(s => s.id === supplierId)?.name || 'N/A';
     }
+
+    const handleAddPurchase = (data: PurchaseFormValues) => {
+        const newPurchase: Purchase = {
+            id: `COMP-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
+            ...data,
+        };
+        setPurchases(prev => [...prev, newPurchase]);
+        toast({
+            title: "Pedido Añadido",
+            description: `Se ha añadido un nuevo pedido para ${data.part}.`,
+        });
+        setIsAddDialogOpen(false);
+        form.reset();
+    };
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -87,10 +136,101 @@ export default function PurchasesPage() {
               <p className="text-muted-foreground">Listado de pedidos a proveedores.</p>
           </div>
         <div className="flex gap-2">
-            <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Añadir Pedido
-            </Button>
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button onClick={() => setIsAddDialogOpen(true)}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Añadir Pedido
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Añadir Nuevo Pedido</DialogTitle>
+                        <DialogDescription>
+                            Complete los detalles del nuevo pedido.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(handleAddPurchase)} className="space-y-4">
+                             <FormField
+                                control={form.control}
+                                name="part"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Nombre de la Pieza</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="Ej: Bomba de achique" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="supplierId"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Proveedor</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Seleccione un proveedor" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {suppliers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="orderDate"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Fecha del Pedido</FormLabel>
+                                        <FormControl>
+                                            <Input type="date" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="status"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Estado</FormLabel>
+                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Seleccione un estado" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {purchaseStatuses.map(status => (
+                                                    <SelectItem key={status} value={status}>{status}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="secondary">Cancelar</Button>
+                                </DialogClose>
+                                <Button type="submit">Guardar Pedido</Button>
+                            </DialogFooter>
+                        </form>
+                    </Form>
+                </DialogContent>
+             </Dialog>
+
             {role === 'Admin' && (
                 <Button variant="outline">
                     Gestionar Proveedores

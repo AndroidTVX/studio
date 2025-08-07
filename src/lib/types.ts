@@ -33,7 +33,11 @@ export interface Transfer {
     comments?: string;
 }
 
-export type PurchaseStatus = "OK" | "Pendiente" | "En Tránsito";
+export enum PurchaseStatus {
+    OK = "OK",
+    Pendiente = "Pendiente",
+    EnTransito = "En Tránsito",
+}
 
 export interface Supplier {
     id: string;
