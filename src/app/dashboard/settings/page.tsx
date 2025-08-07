@@ -111,8 +111,8 @@ export default function SettingsPage() {
         <CardContent className="space-y-6">
           <div className="flex flex-col sm:flex-row items-end gap-4 p-4 border rounded-lg">
             <div className="grid gap-2 flex-1 w-full">
-              <Label htmlFor="new-user-email">Email del Nuevo Usuario</Label>
-              <Input id="new-user-email" placeholder="usuario@ejemplo.com" disabled={role !== 'Admin'} />
+              <Label htmlFor="new-user-name">Nombre del Nuevo Usuario</Label>
+              <Input id="new-user-name" placeholder="nombre de usuario" disabled={role !== 'Admin'} />
             </div>
             <Button disabled={role !== 'Admin'}>
               <UserPlus className="mr-2 h-4 w-4" />
