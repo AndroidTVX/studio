@@ -29,7 +29,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Logo className="size-8 text-primary" />
-            <span className="text-lg font-semibold font-headline">FleetGuard</span>
+            <span className="text-lg font-semibold font-headline">SU.Control</span>
           </div>
         </SidebarHeader>
         <SidebarContent>

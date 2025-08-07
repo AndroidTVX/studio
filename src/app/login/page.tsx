@@ -15,7 +15,7 @@ export default function LoginForm() {
           <div className="flex justify-center mb-4">
             <Logo className="h-12 w-12" />
           </div>
-          <CardTitle className="text-2xl font-headline">FleetGuard</CardTitle>
+          <CardTitle className="text-2xl font-headline">SU.Control</CardTitle>
           <CardDescription>
             Ingrese sus credenciales para acceder al sistema
           </CardDescription>

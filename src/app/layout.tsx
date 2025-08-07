@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: 'FleetGuard',
+  title: 'SU.Control',
   description: 'Control de stock y mantenimiento de maquinaria.',
 };
 

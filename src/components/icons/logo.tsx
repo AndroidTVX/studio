@@ -12,13 +12,10 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <title>FleetGuard Logo</title>
+      <title>SU.Control Logo</title>
       <path d="M12 2L2 7l10 5 10-5-10-5z" />
       <path d="M2 17l10 5 10-5" />
       <path d="M2 12l10 5 10-5" />
-      <path d="M15.5 14.5l5-2.5" />
-      <path d="M20.5 9.5l-5 2.5" />
-      <path d="M4.2 9.8L2 12" />
     </svg>
   );
 }
