@@ -299,7 +299,7 @@ export default function InventoryPage() {
                 <DialogHeader>
                     <DialogTitle>Añadir Nuevo Item</DialogTitle>
                     <DialogDescription>
-                        Complete la información del nuevo item de inventario.
+                        Complete información del nuevo item con imagen
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid md:grid-cols-2 gap-8 py-4">
