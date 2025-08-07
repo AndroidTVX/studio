@@ -44,6 +44,11 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const { suppliers, addSupplier, updateSupplier, deleteSupplier } = useSuppliers();
 
+  const [users, setUsers] = useState<{ name: string }[]>([
+    { name: "Admin" },
+    { name: "Guest" },
+  ]);
+  const [newUserName, setNewUserName] = useState("");
   const [isAddSupplierOpen, setIsAddSupplierOpen] = useState(false);
   const [isEditSupplierOpen, setIsEditSupplierOpen] = useState(false);
   const [isDeleteSupplierOpen, setIsDeleteSupplierOpen] = useState(false);
@@ -54,6 +59,20 @@ export default function SettingsPage() {
     logout();
     router.push('/login');
   }
+
+  const handleCreateUser = () => {
+    if (newUserName.trim() === "") {
+        toast({ variant: "destructive", title: "Error", description: "El nombre de usuario no puede estar vacío." });
+        return;
+    }
+    const password = Math.random().toString(36).slice(-8);
+    setUsers([...users, { name: newUserName }]);
+    toast({
+        title: "Usuario Creado",
+        description: `Usuario: ${newUserName} | Contraseña: ${password}`,
+    });
+    setNewUserName("");
+  };
 
   const handleAddSupplier = () => {
     if (newSupplierName.trim()) {
@@ -112,12 +131,37 @@ export default function SettingsPage() {
           <div className="flex flex-col sm:flex-row items-end gap-4 p-4 border rounded-lg">
             <div className="grid gap-2 flex-1 w-full">
               <Label htmlFor="new-user-name">Nuevo usuario</Label>
-              <Input id="new-user-name" placeholder="nombre de usuario" disabled={role !== 'Admin'} />
+              <Input 
+                id="new-user-name" 
+                placeholder="nombre de usuario" 
+                disabled={role !== 'Admin'}
+                value={newUserName}
+                onChange={(e) => setNewUserName(e.target.value)}
+              />
             </div>
-            <Button disabled={role !== 'Admin'}>
+            <Button disabled={role !== 'Admin'} onClick={handleCreateUser}>
               <UserPlus className="mr-2 h-4 w-4" />
               Crear Usuario
             </Button>
+          </div>
+            <div className="space-y-2">
+                <h3 className="text-sm font-medium">Usuarios Actuales</h3>
+                <div className="border rounded-lg">
+                <Table>
+                    <TableHeader>
+                    <TableRow>
+                        <TableHead>Nombre de Usuario</TableHead>
+                    </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                    {users.map(user => (
+                        <TableRow key={user.name}>
+                        <TableCell>{user.name}</TableCell>
+                        </TableRow>
+                    ))}
+                    </TableBody>
+                </Table>
+                </div>
           </div>
           {role === 'Admin' && (
             <p className="text-sm text-muted-foreground">
