@@ -1,4 +1,3 @@
-import { Timestamp } from "firebase/firestore";
 
 export type Status = "Estado OK" | "Estado NO OK" | "Pendiente Reparar" | "Baja";
 
@@ -69,16 +68,4 @@ export interface Rental {
     status: RentalStatus;
     boat: string;
     location: Destination;
-}
-
-export interface MessageData {
-  text: string;
-  sender: string;
-  avatar: string;
-  timestamp: Timestamp;
-}
-
-export interface Message extends MessageData {
-  id: string;
-  isCurrentUser: boolean;
 }
