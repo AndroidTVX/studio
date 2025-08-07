@@ -40,19 +40,33 @@ import {
     SelectTrigger,
     SelectValue,
   } from "@/components/ui/select";
+import { CheckCircle, Clock, Truck } from "lucide-react";
 
 function getStatusBadgeVariant(status: PurchaseStatus) {
-  switch (status) {
-    case "OK":
-      return "default";
-    case "En Tránsito":
-      return "secondary";
-    case "Pendiente":
-      return "destructive";
-    default:
-      return "outline";
+    switch (status) {
+      case "OK":
+        return "default";
+      case "En Tránsito":
+        return "secondary";
+      case "Pendiente":
+        return "destructive";
+      default:
+        return "outline";
+    }
   }
-}
+  
+  function getStatusIcon(status: PurchaseStatus) {
+      switch (status) {
+        case "OK":
+            return <CheckCircle className="h-5 w-5 text-green-500" />;
+        case "En Tránsito":
+            return <Truck className="h-5 w-5 text-blue-500" />;
+        case "Pendiente":
+            return <Clock className="h-5 w-5 text-orange-500" />;
+        default:
+            return null;
+      }
+  }
 
 
 export default function PurchasesPage() {
@@ -103,7 +117,10 @@ export default function PurchasesPage() {
                   <TableCell>{getSupplierName(item.supplierId)}</TableCell>
                   <TableCell>{item.orderDate}</TableCell>
                   <TableCell>
-                    <Badge variant={getStatusBadgeVariant(item.status)}>{item.status}</Badge>
+                    <div className="flex items-center gap-2">
+                        {getStatusIcon(item.status)}
+                        <Badge variant={getStatusBadgeVariant(item.status)}>{item.status}</Badge>
+                    </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon">

@@ -40,7 +40,7 @@ function getStatusIcon(status: Status) {
       case 'Estado NO OK':
         return <StatusNotOkIcon className="h-5 w-5 text-red-500" />;
       case 'Pendiente Reparar':
-        return <StatusPendingIcon className="h-5 w-5 text-yellow-500" />;
+        return <StatusPendingIcon className="h-5 w-5 text-orange-500" />;
       case 'Baja':
         return <StatusDownIcon className="h-5 w-5 text-gray-500" />;
       default:
