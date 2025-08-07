@@ -12,22 +12,22 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       <circle cx="50" cy="50" r="50" fill="#D43A2A" />
       {/* Esfinge del Yate */}
       <path
-        d="M50 20 C 35 35, 35 60, 50 80 C 65 60, 65 35, 50 20 Z"
+        d="M50 15 C 30 35, 30 65, 50 85 C 70 65, 70 35, 50 15 Z"
         fill="white"
       />
       {/* Ola */}
       <path
-        d="M20 75 C 35 65, 65 65, 80 75"
+        d="M15 80 C 35 70, 65 70, 85 80"
         stroke="white"
-        strokeWidth="8"
+        strokeWidth="10"
         strokeLinecap="round"
         fill="none"
       />
        {/* Mástil */}
        <path
-        d="M50 28 L 50 55"
+        d="M50 25 L 50 60"
         stroke="white"
-        strokeWidth="6"
+        strokeWidth="8"
         strokeLinecap="round"
       />
     </svg>
