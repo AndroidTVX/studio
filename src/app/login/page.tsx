@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -16,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/icons/logo";
 import { useToast } from "@/components/ui/use-toast";
 import { Eye, EyeOff } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginForm() {
   const [user, setUser] = useState("");
@@ -23,10 +25,12 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const { login } = useAuth();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (user === "Admin" && password === "Lem@1970") {
+      login('Admin');
       router.push("/dashboard");
     } else {
       toast({
@@ -35,6 +39,11 @@ export default function LoginForm() {
         description: "Usuario o contraseña incorrectos.",
       });
     }
+  };
+
+  const handleGuestLogin = () => {
+    login('Guest');
+    router.push('/dashboard');
   };
 
   return (
@@ -96,11 +105,13 @@ export default function LoginForm() {
               <Button type="submit" className="w-full">
                 Iniciar Sesión
               </Button>
-              <Button variant="outline" className="w-full" asChild>
-                <Link href="/dashboard">Ingresar como Invitado</Link>
-              </Button>
             </div>
           </form>
+            <div className="mt-4 text-center text-sm">
+                <Button variant="outline" className="w-full" onClick={handleGuestLogin}>
+                    Ingresar como Invitado
+                </Button>
+            </div>
         </CardContent>
       </Card>
     </div>

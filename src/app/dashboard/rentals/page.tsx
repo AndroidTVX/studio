@@ -22,6 +22,7 @@ import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { rentals as initialRentals } from "@/lib/data";
 import { Rental, RentalStatus } from "@/lib/types";
 import { CheckCircle, Clock, Ban } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 function getStatusBadgeVariant(status: RentalStatus) {
     switch (status) {
@@ -50,6 +51,7 @@ function getStatusIcon(status: RentalStatus) {
 }
 
 export default function RentalsPage() {
+    const { role } = useAuth();
     const [rentals, setRentals] = useState<Rental[]>(initialRentals);
 
   return (
@@ -101,14 +103,18 @@ export default function RentalsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Editar</span>
-                    </Button>
-                     <Button variant="ghost" size="icon">
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Eliminar</span>
-                    </Button>
+                    {role === 'Admin' && (
+                        <>
+                            <Button variant="ghost" size="icon">
+                                <Edit className="h-4 w-4" />
+                                <span className="sr-only">Editar</span>
+                            </Button>
+                            <Button variant="ghost" size="icon">
+                                <Trash2 className="h-4 w-4" />
+                                <span className="sr-only">Eliminar</span>
+                            </Button>
+                        </>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

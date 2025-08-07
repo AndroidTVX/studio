@@ -41,6 +41,7 @@ import {
     SelectValue,
   } from "@/components/ui/select";
 import { statuses, itemTypes, destinations } from "@/lib/data";
+import { useAuth } from "@/context/AuthContext";
 
 
 function getStatusIcon(status: Status) {
@@ -59,6 +60,7 @@ function getStatusIcon(status: Status) {
 }
 
 export default function InventoryPage() {
+    const { role } = useAuth();
     const [inventory, setInventory] = useState<Machine[]>(initialInventory);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [selectedItem, setSelectedItem] = useState<Machine | null>(null);
@@ -147,10 +149,12 @@ export default function InventoryPage() {
                   </TableCell>
                   <TableCell>{item.location}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => handleEditClick(item)}>
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Editar</span>
-                    </Button>
+                    {role === 'Admin' && (
+                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(item)}>
+                            <Edit className="h-4 w-4" />
+                            <span className="sr-only">Editar</span>
+                        </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

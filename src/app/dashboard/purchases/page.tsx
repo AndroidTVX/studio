@@ -41,6 +41,7 @@ import {
     SelectValue,
   } from "@/components/ui/select";
 import { CheckCircle, Clock, Truck } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 function getStatusBadgeVariant(status: PurchaseStatus) {
     switch (status) {
@@ -70,6 +71,7 @@ function getStatusBadgeVariant(status: PurchaseStatus) {
 
 
 export default function PurchasesPage() {
+    const { role } = useAuth();
     const [purchases, setPurchases] = useState<Purchase[]>(initialPurchases);
     const [suppliers, setSuppliers] = useState<Supplier[]>(initialSuppliers);
 
@@ -89,9 +91,11 @@ export default function PurchasesPage() {
             <PlusCircle className="mr-2 h-4 w-4" />
             Añadir Pedido
             </Button>
-            <Button variant="outline">
-                Gestionar Proveedores
-            </Button>
+            {role === 'Admin' && (
+                <Button variant="outline">
+                    Gestionar Proveedores
+                </Button>
+            )}
         </div>
       </div>
 
@@ -123,14 +127,18 @@ export default function PurchasesPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Editar</span>
-                    </Button>
-                     <Button variant="ghost" size="icon">
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Eliminar</span>
-                    </Button>
+                    {role === 'Admin' && (
+                        <>
+                            <Button variant="ghost" size="icon">
+                                <Edit className="h-4 w-4" />
+                                <span className="sr-only">Editar</span>
+                            </Button>
+                            <Button variant="ghost" size="icon">
+                                <Trash2 className="h-4 w-4" />
+                                <span className="sr-only">Eliminar</span>
+                            </Button>
+                        </>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

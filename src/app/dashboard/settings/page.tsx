@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   Card,
   CardContent,
@@ -10,8 +13,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { UserPlus, Save, Power } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 export default function SettingsPage() {
+  const { role, logout } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -25,23 +38,25 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle>Gestión de Usuarios</CardTitle>
           <CardDescription>
-            Añadir nuevos usuarios y gestionar permisos. Solo disponible para Administradores.
+            Añadir nuevos usuarios y gestionar permisos. {role !== 'Admin' && 'Solo disponible para Administradores.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex flex-col sm:flex-row items-end gap-4 p-4 border rounded-lg">
             <div className="grid gap-2 flex-1 w-full">
               <Label htmlFor="new-user-email">Email del Nuevo Usuario</Label>
-              <Input id="new-user-email" placeholder="usuario@ejemplo.com" />
+              <Input id="new-user-email" placeholder="usuario@ejemplo.com" disabled={role !== 'Admin'} />
             </div>
-            <Button>
+            <Button disabled={role !== 'Admin'}>
               <UserPlus className="mr-2 h-4 w-4" />
               Crear Usuario
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground">
-              La contraseña de 8 dígitos (mayúsculas, minúsculas, símbolos, números) se generará y deberá ser compartida de forma segura.
-          </p>
+          {role === 'Admin' && (
+            <p className="text-sm text-muted-foreground">
+                La contraseña de 8 dígitos (mayúsculas, minúsculas, símbolos, números) se generará y deberá ser compartida de forma segura.
+            </p>
+           )}
         </CardContent>
       </Card>
 
@@ -72,7 +87,7 @@ export default function SettingsPage() {
             <p className="text-sm text-muted-foreground max-w-md">
                 Desconectar su cuenta de este dispositivo. Deberá iniciar sesión de nuevo para acceder.
             </p>
-            <Button variant="destructive">
+            <Button variant="destructive" onClick={handleLogout}>
                 <Power className="mr-2 h-4 w-4" />
                 Cerrar Sesión
             </Button>
