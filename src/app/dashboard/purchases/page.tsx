@@ -81,13 +81,13 @@ export default function PurchasesPage() {
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
           <div>
-              <h1 className="text-3xl font-bold font-headline">Seguimiento de Compras</h1>
+              <h1 className="text-3xl font-bold font-headline">Seguimiento de Pedidos</h1>
               <p className="text-muted-foreground">Listado de pedidos a proveedores.</p>
           </div>
         <div className="flex gap-2">
             <Button>
             <PlusCircle className="mr-2 h-4 w-4" />
-            Añadir Compra
+            Añadir Pedido
             </Button>
             <Button variant="outline">
                 Gestionar Proveedores

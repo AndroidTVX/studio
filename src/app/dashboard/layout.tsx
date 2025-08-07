@@ -55,7 +55,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <SidebarMenuButton asChild>
                 <Link href="/dashboard/purchases">
                   <ShoppingCart />
-                  Compras
+                  Pedidos
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
