@@ -8,12 +8,12 @@ export const rentalStatuses: RentalStatus[] = ["Activo", "Finalizado", "Pendient
 
 
 export const suppliers: Supplier[] = [
-    { id: "PROV-001", name: "Nautiparts S.L." },
-    { id: "PROV-002", name: "Accastillage Diffusion" },
-    { id: "PROV-003", name: "Suministros Industriales Marítimos" },
-    { id: "PROV-004", name: "Alquileres Maquinaria Mallorca" },
-    { id: "PROV-005", name: "Global Services" },
-    { id: "PROV-006", name: "Marine Megastore" },
+    { id: "PROV-001", name: "Nautiparts S.L.", address: "Carrer del Moll, 1, 07012 Palma", phone: "971 71 23 45" },
+    { id: "PROV-002", name: "Accastillage Diffusion", address: "Av. de Gabriel Roca, 20, 07014 Palma", phone: "971 45 67 89" },
+    { id: "PROV-003", name: "Suministros Industriales Marítimos", address: "Polígon de Son Castelló, 07009 Palma", phone: "971 12 34 56" },
+    { id: "PROV-004", name: "Alquileres Maquinaria Mallorca", address: "Carrer Gremi de Sabaters, 21, 07009 Palma", phone: "971 98 76 54" },
+    { id: "PROV-005", name: "Global Services", address: "Moll Vell, 3, 07012 Palma", phone: "971 11 22 33" },
+    { id: "PROV-006", name: "Marine Megastore", address: "Carrer de la Mar, 10, 07012 Palma", phone: "971 44 55 66" },
 ];
 
 export const purchases: Purchase[] = [
@@ -187,6 +187,7 @@ export const recentTransfers: Transfer[] = [
 ];
 
     
+
 
 
 

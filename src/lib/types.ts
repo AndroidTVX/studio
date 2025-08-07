@@ -44,6 +44,8 @@ export enum PurchaseStatus {
 export interface Supplier {
     id: string;
     name: string;
+    address?: string;
+    phone?: string;
 }
 
 export interface Purchase {

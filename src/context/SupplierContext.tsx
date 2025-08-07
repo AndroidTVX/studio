@@ -7,8 +7,8 @@ import { suppliers as initialSuppliers } from '@/lib/data';
 
 interface SupplierContextType {
   suppliers: Supplier[];
-  addSupplier: (name: string) => void;
-  updateSupplier: (id: string, name: string) => void;
+  addSupplier: (supplier: Omit<Supplier, 'id'>) => void;
+  updateSupplier: (id: string, supplier: Omit<Supplier, 'id'>) => void;
   deleteSupplier: (id: string) => void;
   getSupplierName: (id: string) => string;
 }
@@ -18,16 +18,16 @@ const SupplierContext = createContext<SupplierContextType | undefined>(undefined
 export function SupplierProvider({ children }: { children: ReactNode }) {
   const [suppliers, setSuppliers] = useState<Supplier[]>(initialSuppliers);
 
-  const addSupplier = (name: string) => {
+  const addSupplier = (supplierData: Omit<Supplier, 'id'>) => {
     const newSupplier: Supplier = {
       id: `PROV-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-      name,
+      ...supplierData,
     };
     setSuppliers(prev => [...prev, newSupplier]);
   };
 
-  const updateSupplier = (id: string, name: string) => {
-    setSuppliers(prev => prev.map(s => s.id === id ? { ...s, name } : s));
+  const updateSupplier = (id: string, supplierData: Omit<Supplier, 'id'>) => {
+    setSuppliers(prev => prev.map(s => s.id === id ? { id, ...supplierData } : s));
   };
 
   const deleteSupplier = (id: string) => {

@@ -50,6 +50,12 @@ import { useToast } from "@/components/ui/use-toast";
 import type { Supplier } from "@/lib/types";
 import { inventory, purchases, rentals, recentTransfers } from "@/lib/data";
 
+const initialSupplierState: Omit<Supplier, 'id'> = {
+    name: "",
+    address: "",
+    phone: "",
+};
+
 export default function SettingsPage() {
   const { role, logout } = useAuth();
   const router = useRouter();
@@ -64,7 +70,8 @@ export default function SettingsPage() {
   const [isAddSupplierOpen, setIsAddSupplierOpen] = useState(false);
   const [isEditSupplierOpen, setIsEditSupplierOpen] = useState(false);
   const [isDeleteSupplierOpen, setIsDeleteSupplierOpen] = useState(false);
-  const [newSupplierName, setNewSupplierName] = useState("");
+  
+  const [newSupplier, setNewSupplier] = useState(initialSupplierState);
   const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
 
   const [exportDataType, setExportDataType] = useState("Inventario");
@@ -91,17 +98,20 @@ export default function SettingsPage() {
   };
 
   const handleAddSupplier = () => {
-    if (newSupplierName.trim()) {
-      addSupplier(newSupplierName);
-      toast({ title: "Proveedor añadido", description: `Se ha añadido a ${newSupplierName}.` });
-      setNewSupplierName("");
+    if (newSupplier.name.trim()) {
+      addSupplier(newSupplier);
+      toast({ title: "Proveedor añadido", description: `Se ha añadido a ${newSupplier.name}.` });
+      setNewSupplier(initialSupplierState);
       setIsAddSupplierOpen(false);
+    } else {
+        toast({ variant: "destructive", title: "Error", description: "El nombre del proveedor es obligatorio." });
     }
   };
 
   const handleEditSupplier = () => {
     if (selectedSupplier && selectedSupplier.name.trim()) {
-      updateSupplier(selectedSupplier.id, selectedSupplier.name);
+      const { id, ...supplierData } = selectedSupplier;
+      updateSupplier(id, supplierData);
       toast({ title: "Proveedor actualizado", description: "Se han guardado los cambios." });
       setSelectedSupplier(null);
       setIsEditSupplierOpen(false);
@@ -276,8 +286,18 @@ export default function SettingsPage() {
                             <DialogTitle>Añadir Nuevo Proveedor</DialogTitle>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
-                            <Label htmlFor="new-supplier-name">Nombre del Proveedor</Label>
-                            <Input id="new-supplier-name" value={newSupplierName} onChange={(e) => setNewSupplierName(e.target.value)} />
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="new-supplier-name" className="text-right">Nombre</Label>
+                                <Input id="new-supplier-name" value={newSupplier.name} onChange={(e) => setNewSupplier({...newSupplier, name: e.target.value})} className="col-span-3" />
+                            </div>
+                             <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="new-supplier-address" className="text-right">Dirección</Label>
+                                <Input id="new-supplier-address" value={newSupplier.address} onChange={(e) => setNewSupplier({...newSupplier, address: e.target.value})} className="col-span-3" />
+                            </div>
+                             <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="new-supplier-phone" className="text-right">Teléfono</Label>
+                                <Input id="new-supplier-phone" value={newSupplier.phone} onChange={(e) => setNewSupplier({...newSupplier, phone: e.target.value})} className="col-span-3" />
+                            </div>
                         </div>
                         <DialogFooter>
                             <DialogClose asChild><Button variant="secondary">Cancelar</Button></DialogClose>
@@ -289,7 +309,9 @@ export default function SettingsPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Nombre del Proveedor</TableHead>
+                        <TableHead>Nombre</TableHead>
+                        <TableHead>Dirección</TableHead>
+                        <TableHead>Teléfono</TableHead>
                         <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -297,6 +319,8 @@ export default function SettingsPage() {
                     {suppliers.map(supplier => (
                         <TableRow key={supplier.id}>
                             <TableCell className="font-medium">{supplier.name}</TableCell>
+                             <TableCell>{supplier.address}</TableCell>
+                             <TableCell>{supplier.phone}</TableCell>
                             <TableCell className="text-right">
                                 <Button variant="ghost" size="icon" disabled={role !== 'Admin'} onClick={() => openEditDialog(supplier)}>
                                     <Edit className="h-4 w-4" />
@@ -316,8 +340,18 @@ export default function SettingsPage() {
                     {selectedSupplier && (
                         <>
                         <div className="grid gap-4 py-4">
-                            <Label htmlFor="edit-supplier-name">Nombre del Proveedor</Label>
-                            <Input id="edit-supplier-name" value={selectedSupplier.name} onChange={(e) => setSelectedSupplier({...selectedSupplier, name: e.target.value})} />
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="edit-supplier-name" className="text-right">Nombre</Label>
+                                <Input id="edit-supplier-name" value={selectedSupplier.name} onChange={(e) => setSelectedSupplier({...selectedSupplier, name: e.target.value})} className="col-span-3" />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="edit-supplier-address" className="text-right">Dirección</Label>
+                                <Input id="edit-supplier-address" value={selectedSupplier.address || ''} onChange={(e) => setSelectedSupplier({...selectedSupplier, address: e.target.value})} className="col-span-3" />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="edit-supplier-phone" className="text-right">Teléfono</Label>
+                                <Input id="edit-supplier-phone" value={selectedSupplier.phone || ''} onChange={(e) => setSelectedSupplier({...selectedSupplier, phone: e.target.value})} className="col-span-3" />
+                            </div>
                         </div>
                         <DialogFooter>
                             <DialogClose asChild><Button variant="secondary">Cancelar</Button></DialogClose>
