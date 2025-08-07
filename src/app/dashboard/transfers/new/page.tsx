@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +40,7 @@ const transferFormSchema = z.object({
   responsible: z.string().min(1, "La persona responsable es requerida."),
   recipient: z.string().min(1, "La persona que recibe es requerida."),
   status: z.string({ required_error: "Debe seleccionar un estado." }),
+  datetime: z.string().min(1, "La fecha y hora son requeridas."),
   media: z.string().optional(),
   comments: z.string().optional(),
 });
@@ -65,6 +67,7 @@ export default function NewTransferPage() {
             responsible: "",
             recipient: "",
             comments: "",
+            datetime: format(new Date(), "yyyy-MM-dd'T'HH:mm"),
         },
     });
 
@@ -197,6 +200,8 @@ export default function NewTransferPage() {
         form.reset();
         setCapturedMedia(null);
         setRecordedChunks([]);
+        // Reset datetime to current time for the next form
+        form.setValue('datetime', format(new Date(), "yyyy-MM-dd'T'HH:mm"));
     }
 
   return (
@@ -310,6 +315,19 @@ export default function NewTransferPage() {
                             <FormLabel>Persona que Recibe</FormLabel>
                             <FormControl>
                                 <Input placeholder="Nombre de quien recibe" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="datetime"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Fecha y Hora</FormLabel>
+                            <FormControl>
+                                <Input type="datetime-local" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>

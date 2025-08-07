@@ -121,6 +121,7 @@ export const recentTransfers: Transfer[] = [
         responsible: "Juan Pérez",
         recipient: "Carlos Ruiz",
         date: "2024-07-22",
+        datetime: "2024-07-22T10:00",
     },
     {
         id: "TRS-1022",
@@ -131,6 +132,7 @@ export const recentTransfers: Transfer[] = [
         responsible: "Juan Pérez",
         recipient: "Maria Sol",
         date: "2024-07-21",
+        datetime: "2024-07-21T14:30",
     },
     {
         id: "TRS-1021",
@@ -141,6 +143,7 @@ export const recentTransfers: Transfer[] = [
         responsible: "Ana Gómez",
         recipient: "Luis Fer",
         date: "2024-07-20",
+        datetime: "2024-07-20T09:15",
     },
     {
         id: "TRS-1020",
@@ -151,6 +154,9 @@ export const recentTransfers: Transfer[] = [
         responsible: "Juan Pérez",
         recipient: "Pedro Marín",
         date: "2024-07-19",
+        datetime: "2024-07-19T18:00",
         comments: "Una rueda está trabada. Requiere revisión."
     },
 ];
+
+    

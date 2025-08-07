@@ -22,6 +22,9 @@ export interface Transfer {
     responsible: string;
     recipient: string;
     date: string;
+    datetime: string;
     image?: string;
     comments?: string;
 }
+
+    
