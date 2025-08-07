@@ -12,6 +12,8 @@ export const suppliers: Supplier[] = [
     { id: "PROV-002", name: "Accastillage Diffusion" },
     { id: "PROV-003", name: "Suministros Industriales Marítimos" },
     { id: "PROV-004", name: "Alquileres Maquinaria Mallorca" },
+    { id: "PROV-005", name: "Global Services" },
+    { id: "PROV-006", name: "Marine Megastore" },
 ];
 
 export const purchases: Purchase[] = [
@@ -185,4 +187,5 @@ export const recentTransfers: Transfer[] = [
 ];
 
     
+
 

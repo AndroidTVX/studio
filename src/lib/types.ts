@@ -1,6 +1,12 @@
 export type Status = "Estado OK" | "Estado NO OK" | "Pendiente Reparar" | "Baja";
 
-export type Destination = "STP" | "Astilleros" | "Vilanova" | "Exterior" | "Nave";
+export enum Destination {
+    STP = "STP",
+    Astilleros = "Astilleros",
+    Vilanova = "Vilanova",
+    Exterior = "Exterior",
+    Nave = "Nave",
+}
 
 export type ItemType = "Accesorio" | "Maquina";
 
@@ -42,7 +48,11 @@ export interface Purchase {
     status: PurchaseStatus;
 }
 
-export type RentalStatus = "Activo" | "Finalizado" | "Pendiente";
+export enum RentalStatus {
+    Activo = "Activo",
+    Finalizado = "Finalizado",
+    Pendiente = "Pendiente",
+}
 
 export interface Rental {
     id: string;
