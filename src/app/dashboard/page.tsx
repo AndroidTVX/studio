@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -13,20 +14,27 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Truck, Wrench, CheckCircle2, AlertTriangle, Clock, XCircle } from "lucide-react";
-import { recentTransfers, inventory } from "@/lib/data";
-import { Status, Transfer } from "@/lib/types";
+import { Truck, Wrench, CheckCircle2, AlertTriangle, Clock, Ban, Repeat, ShoppingCart, Warehouse, CheckCircle, Ban as FinalizadoIcon } from "lucide-react";
+import { recentTransfers, inventory, purchases, rentals, suppliers } from "@/lib/data";
+import { Status, Transfer, Purchase, PurchaseStatus, Rental, RentalStatus } from "@/lib/types";
 import { StatusOkIcon, StatusNotOkIcon, StatusPendingIcon, StatusDownIcon } from "@/components/icons/status-icons";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
-function getStatusBadgeVariant(status: Status) {
+function getStatusBadgeVariant(status: Status | PurchaseStatus | RentalStatus) {
   switch (status) {
     case "Estado OK":
+    case "OK":
+    case "Activo":
       return "default";
     case "Estado NO OK":
+    case "Pendiente":
       return "destructive";
     case "Pendiente Reparar":
+    case "En Tránsito":
       return "secondary";
     case "Baja":
+    case "Finalizado":
       return "outline";
     default:
       return "default";
@@ -48,6 +56,37 @@ function getStatusIcon(status: Status) {
     }
 }
 
+function getPurchaseStatusIcon(status: PurchaseStatus) {
+    switch (status) {
+      case "OK":
+          return <CheckCircle className="h-5 w-5 text-green-500" />;
+      case "En Tránsito":
+          return <Truck className="h-5 w-5 text-blue-500" />;
+      case "Pendiente":
+          return <Clock className="h-5 w-5 text-orange-500" />;
+      default:
+          return null;
+    }
+}
+
+function getRentalStatusIcon(status: RentalStatus) {
+    switch (status) {
+      case "Activo":
+          return <CheckCircle className="h-5 w-5 text-green-500" />;
+      case "Pendiente":
+          return <Clock className="h-5 w-5 text-orange-500" />;
+      case "Finalizado":
+          return <FinalizadoIcon className="h-5 w-5 text-gray-500" />;
+      default:
+          return null;
+    }
+}
+
+
+const getSupplierName = (supplierId: string) => {
+    return suppliers.find(s => s.id === supplierId)?.name || 'N/A';
+}
+
 export default function DashboardPage() {
   const stats = {
     inTransit: recentTransfers.length,
@@ -57,6 +96,11 @@ export default function DashboardPage() {
     ok: inventory.filter((item) => item.status === "Estado OK").length,
     notOk: inventory.filter((item) => item.status === "Estado NO OK").length,
   };
+
+  const criticalInventory = inventory.filter(item => item.status === "Estado NO OK" || item.status === "Pendiente Reparar").slice(0, 5);
+  const recentPurchases = purchases.filter(p => p.status !== 'OK').slice(0, 5);
+  const activeRentals = rentals.filter(r => r.status === 'Activo').slice(0, 5);
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -112,42 +156,135 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Seguimiento de Traslados Recientes</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Máquina/Accesorio</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Destino</TableHead>
-                <TableHead>Barco</TableHead>
-                <TableHead>Responsable</TableHead>
-                <TableHead>Fecha</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recentTransfers.map((transfer: Transfer) => (
-                <TableRow key={transfer.id}>
-                  <TableCell className="font-medium">{transfer.item}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                        {getStatusIcon(transfer.status)}
-                        <span className="hidden md:inline">{transfer.status}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{transfer.destination}</TableCell>
-                  <TableCell>{transfer.boat}</TableCell>
-                  <TableCell>{transfer.responsible}</TableCell>
-                  <TableCell>{transfer.date}</TableCell>
+      <div className="grid gap-8 md:grid-cols-2">
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Inventario Crítico</CardTitle>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/dashboard/inventory">Ver todo</Link>
+                </Button>
+            </CardHeader>
+            <CardContent>
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Item</TableHead>
+                    <TableHead>Estado</TableHead>
+                    <TableHead>Ubicación</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                </TableHeader>
+                <TableBody>
+                {criticalInventory.map((item) => (
+                    <TableRow key={item.id}>
+                    <TableCell className="font-medium text-xs">{item.name}</TableCell>
+                    <TableCell>
+                        <div className="flex items-center gap-2">
+                        {getStatusIcon(item.status)}
+                        <span>{item.status}</span>
+                        </div>
+                    </TableCell>
+                    <TableCell>{item.location}</TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Seguimiento de Traslados</CardTitle>
+                 <Button asChild variant="outline" size="sm">
+                    <Link href="/dashboard/transfers/new">Nuevo Traslado</Link>
+                </Button>
+            </CardHeader>
+            <CardContent>
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Máquina</TableHead>
+                    <TableHead>Destino</TableHead>
+                    <TableHead>Responsable</TableHead>
+                </TableRow>
+                </TableHeader>
+                <TableBody>
+                {recentTransfers.slice(0, 5).map((transfer: Transfer) => (
+                    <TableRow key={transfer.id}>
+                    <TableCell className="font-medium text-xs">{transfer.item}</TableCell>
+                    <TableCell>{transfer.destination}</TableCell>
+                    <TableCell>{transfer.responsible}</TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Pedidos Recientes</CardTitle>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/dashboard/purchases">Ver todos</Link>
+                </Button>
+            </CardHeader>
+            <CardContent>
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Pieza</TableHead>
+                    <TableHead>Proveedor</TableHead>
+                    <TableHead>Estado</TableHead>
+                </TableRow>
+                </TableHeader>
+                <TableBody>
+                {recentPurchases.map((item: Purchase) => (
+                    <TableRow key={item.id}>
+                    <TableCell className="font-medium text-xs">{item.part}</TableCell>
+                    <TableCell>{getSupplierName(item.supplierId)}</TableCell>
+                    <TableCell>
+                        <div className="flex items-center gap-2">
+                            {getPurchaseStatusIcon(item.status)}
+                            <Badge variant={getStatusBadgeVariant(item.status)}>{item.status}</Badge>
+                        </div>
+                    </TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Alquileres Activos</CardTitle>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/dashboard/rentals">Ver todos</Link>
+                </Button>
+            </CardHeader>
+            <CardContent>
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Item</TableHead>
+                    <TableHead>Proveedor</TableHead>
+                    <TableHead>Devolución</TableHead>
+                </TableRow>
+                </TableHeader>
+                <TableBody>
+                {activeRentals.map((item: Rental) => (
+                    <TableRow key={item.id}>
+                    <TableCell className="font-medium text-xs">{item.item}</TableCell>
+                    <TableCell>{item.supplier}</TableCell>
+                    <TableCell>{item.endDate}</TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            </CardContent>
+        </Card>
+
+      </div>
     </div>
   );
 }
