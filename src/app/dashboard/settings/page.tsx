@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/radio-group";
 import { useToast } from "@/components/ui/use-toast";
 import type { Supplier } from "@/lib/types";
+import { inventory, purchases, rentals, recentTransfers } from "@/lib/data";
 
 export default function SettingsPage() {
   const { role, logout } = useAuth();
@@ -126,19 +127,65 @@ export default function SettingsPage() {
       setIsDeleteSupplierOpen(true);
   }
 
-  const handleExport = () => {
-    let message = `Exportando ${exportDataType}`;
-    if (exportDateRange === 'desde' && exportStartDate) {
-      message += ` desde ${exportStartDate}`;
-    } else {
-      message += ` (actual).`;
+  const downloadCSV = (data: any[], filename: string) => {
+    if (!data || data.length === 0) {
+      toast({ variant: "destructive", title: "Sin datos", description: "No hay datos para exportar."});
+      return;
     }
+    const headers = Object.keys(data[0]);
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => headers.map(header => JSON.stringify(row[header])).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.href) {
+      URL.revokeObjectURL(link.href);
+    }
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  const handleExport = () => {
+    let dataToExport;
+    let filename = `${exportDataType.toLowerCase()}_${new Date().toISOString().split('T')[0]}.csv`;
+    
+    switch (exportDataType) {
+      case 'Inventario':
+        dataToExport = inventory;
+        break;
+      case 'Pedidos':
+        dataToExport = purchases;
+        break;
+
+      case 'Alquileres':
+        dataToExport = rentals;
+        break;
+      case 'Traslados':
+        dataToExport = recentTransfers;
+        break;
+      default:
+        toast({variant: "destructive", title: "Error", description: "Tipo de dato no válido para exportar."})
+        return;
+    }
+
+    if (exportDateRange === 'desde' && exportStartDate) {
+      // @ts-ignore
+      dataToExport = dataToExport.filter(item => new Date(item.date || item.orderDate || item.startDate) >= new Date(exportStartDate));
+      filename = `${exportDataType.toLowerCase()}_desde_${exportStartDate}.csv`;
+    }
+
+    downloadCSV(dataToExport, filename);
+
     toast({
-      title: "Exportación Iniciada",
-      description: message,
+      title: "Exportación Completada",
+      description: `Se ha descargado el archivo ${filename}.`,
     });
-    // Here you would typically trigger the download or API call
-    console.log("Exporting:", {exportDataType, exportDateRange, exportStartDate});
   };
 
   return (
@@ -295,7 +342,7 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle>Exportar Datos</CardTitle>
           <CardDescription>
-            Descarga los datos de la aplicación en formato Excel.
+            Descarga los datos de la aplicación en formato CSV.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -339,7 +386,7 @@ export default function SettingsPage() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <Button onClick={handleExport} className="w-full sm:w-auto">
               <FileDown className="mr-2 h-4 w-4" />
-              Exportar a Excel
+              Exportar a CSV
             </Button>
             <Button variant="outline" className="w-full sm:w-auto">
               <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="mr-2 h-4 w-4"><title>Google Drive</title><path d="M14.4 2.4H9.6L0 17.055 2.4 21.6l4.8-8.31-2.055-3.555L14.4 2.4zM24 17.055l-4.8-8.31-7.2 12.465 2.4 4.155L24 17.055zm-9.6-4.155-2.4-4.155-2.4 4.155 2.4 4.155 2.4-4.155z" fill="currentColor"/></svg>
