@@ -31,6 +31,13 @@ export default function ChatPage() {
         return () => unsubscribe();
     }, [role]);
 
+    useEffect(() => {
+        const viewport = scrollAreaRef.current?.querySelector('div[data-radix-scroll-area-viewport]');
+        if (viewport) {
+            viewport.scrollTop = viewport.scrollHeight;
+        }
+    }, [messages]);
+
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         if (newMessage.trim() === '') return;
@@ -44,13 +51,6 @@ export default function ChatPage() {
         await sendMessage(messageData);
         setNewMessage('');
     };
-
-    useEffect(() => {
-        const viewport = scrollAreaRef.current?.querySelector('div[data-radix-scroll-area-viewport]');
-        if (viewport) {
-            viewport.scrollTop = viewport.scrollHeight;
-        }
-    }, [messages]);
 
     return (
         <div className="flex flex-col h-[calc(100vh-150px)]">
