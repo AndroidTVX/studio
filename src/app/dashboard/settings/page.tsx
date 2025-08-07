@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { UserPlus, Save, Power, PlusCircle, Edit, Trash2 } from "lucide-react";
+import { UserPlus, Save, Power, PlusCircle, Edit, Trash2, FileDown } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useSuppliers } from "@/context/SupplierContext";
@@ -35,6 +35,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  RadioGroup,
+  RadioGroupItem
+} from "@/components/ui/radio-group";
 import { useToast } from "@/components/ui/use-toast";
 import type { Supplier } from "@/lib/types";
 
@@ -54,6 +65,10 @@ export default function SettingsPage() {
   const [isDeleteSupplierOpen, setIsDeleteSupplierOpen] = useState(false);
   const [newSupplierName, setNewSupplierName] = useState("");
   const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
+
+  const [exportDataType, setExportDataType] = useState("Inventario");
+  const [exportDateRange, setExportDateRange] = useState("actual");
+  const [exportStartDate, setExportStartDate] = useState("");
 
   const handleLogout = () => {
     logout();
@@ -110,6 +125,21 @@ export default function SettingsPage() {
       setSelectedSupplier(supplier);
       setIsDeleteSupplierOpen(true);
   }
+
+  const handleExport = () => {
+    let message = `Exportando ${exportDataType}`;
+    if (exportDateRange === 'desde' && exportStartDate) {
+      message += ` desde ${exportStartDate}`;
+    } else {
+      message += ` (actual).`;
+    }
+    toast({
+      title: "Exportación Iniciada",
+      description: message,
+    });
+    // Here you would typically trigger the download or API call
+    console.log("Exporting:", {exportDataType, exportDateRange, exportStartDate});
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -258,6 +288,64 @@ export default function SettingsPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Exportar Datos</CardTitle>
+          <CardDescription>
+            Descarga los datos de la aplicación en formato Excel.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid sm:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label>Tipo de Datos</Label>
+              <Select value={exportDataType} onValueChange={setExportDataType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccione datos a exportar" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Inventario">Inventario</SelectItem>
+                  <SelectItem value="Pedidos">Pedidos</SelectItem>
+                  <SelectItem value="Alquileres">Alquileres</SelectItem>
+                  <SelectItem value="Traslados">Traslados</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Rango de Fechas</Label>
+              <RadioGroup value={exportDateRange} onValueChange={setExportDateRange} className="flex items-center gap-6">
+                  <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="actual" id="actual" />
+                      <Label htmlFor="actual">Actual</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="desde" id="desde" />
+                      <Label htmlFor="desde">Desde fecha</Label>
+                  </div>
+              </RadioGroup>
+            </div>
+          </div>
+
+          {exportDateRange === 'desde' && (
+            <div className="grid gap-2 max-w-sm">
+                <Label htmlFor="start-date">Fecha de inicio</Label>
+                <Input id="start-date" type="date" value={exportStartDate} onChange={(e) => setExportStartDate(e.target.value)} />
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <Button onClick={handleExport} className="w-full sm:w-auto">
+              <FileDown className="mr-2 h-4 w-4" />
+              Exportar a Excel
+            </Button>
+            <Button variant="outline" className="w-full sm:w-auto">
+              <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="mr-2 h-4 w-4"><title>Google Drive</title><path d="M14.4 2.4H9.6L0 17.055 2.4 21.6l4.8-8.31-2.055-3.555L14.4 2.4zM24 17.055l-4.8-8.31-7.2 12.465 2.4 4.155L24 17.055zm-9.6-4.155-2.4-4.155-2.4 4.155 2.4 4.155 2.4-4.155z" fill="currentColor"/></svg>
+              Guardar en Google Drive
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
